@@ -1,0 +1,430 @@
+(() => {
+  'use strict';
+  const {slides, files} = window.AIEDUE_DECK;
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const pad = (value) => String(value).padStart(2, '0');
+  const node = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text) element.textContent = text;
+    return element;
+  };
+
+  const writingSteps = [
+    {label: '전체', title: '획순 따라쓰기', description: '글자 연습 탭, 주황색 획, 하단의 조작 버튼을 함께 봅니다.'},
+    {label: '① 시작점', title: '숫자 1에서 시작', description: '주황색 원 안의 숫자 1이 시작 위치입니다. 교사가 먼저 짚어 줍니다.', rect: [.365, .291, .083, .10]},
+    {label: '② 쓰는 방향', title: '오른쪽으로 한 획', description: '숫자 1에서 출발해 주황색 선을 따라 오른쪽으로 씁니다.', rect: [.405, .300, .204, .079]},
+    {label: '③ 완료 버튼', title: '다 썼어요', description: '쓰기를 마친 뒤 화면 하단의 파란색 「다 썼어요」 버튼을 확인합니다.', rect: [.348, .924, .283, .065]},
+  ];
+  const explanation = {
+    4: [
+      {label: '① 과제', title: '어느 낱말에서 막혔을까요?', description: '“비생물 요소를 골라 보세요.”에서 답을 고르지 못했다면, 낱말 뜻과 분류 기준 중 어디가 어려운지 살핍니다.', rect: [.050, .293, .280, .509]},
+      {label: '② 낱말 지원', title: '낱말 뜻을 먼저 풀어 주기', description: '에이두 한글 3단계 교과 맞춤쓰기에 교과 낱말을 넣고, 쉬운 말과 그림으로 뜻을 설명합니다.', rect: [.369, .291, .582, .157]},
+      {label: '③ 분류 활동', title: '같은 과제로 돌아가기', description: '나무·곤충과 물·햇빛을 모둠에서 분류합니다. 교사는 학생이 적용한 기준을 확인합니다.', rect: [.366, .536, .587, .271]},
+    ],
+    6: [
+      {label: '① 교과 낱말', title: '과학 시간에는 낱말부터', description: '3단계에서 교과 낱말의 뜻을 익히고, 모둠 분류 활동에서 학생이 고른 기준을 확인합니다.', rect: [.048, .361, .904, .163]},
+      {label: '② 한글 쓰기', title: '쓰기 시간에는 첫 획부터', description: '2단계에서 시작 위치와 방향을 연습하고, 활동지에서 어느 정도의 안내가 더 필요한지 살핍니다.', rect: [.048, .538, .904, .156]},
+      {label: '③ 다음 지도', title: '연습을 교실과 이어 주기', description: '교사가 시작 단계를 고르고, 교실에서 한 활동과 학습 기록을 함께 보며 다음 연습을 정합니다.', rect: [.048, .733, .904, .158]},
+    ],
+  };
+  const mediaDescription = {
+    1: ['학생이 처음 보게 되는 네 단계 선택 화면입니다.'],
+    15: ['로그인하거나 아래의 「학생 체험」을 눌러 시작합니다.', '대시보드에서 필요한 학습 단계를 고릅니다.'],
+    16: ['색과 붓 크기를 고른 뒤 점선을 따라 그립니다. 그림을 마치면 「완료하기」를 누릅니다.'],
+    18: ['오른쪽 위 「오늘의 노트 사진 찍기」에서 교과서나 활동지 사진을 넣습니다.'],
+    19: ['「단어의 뜻」을 살펴보고, 쓰기 칸에 낱말을 손으로 써 봅니다.'],
+    20: ['왼쪽 글에서 답을 찾고, 오른쪽 문해력 문제에 짧게 답합니다.'],
+    21: ['「나의 기록」에서 정답과 틀린 문제를 살펴보고 다음 연습을 정합니다.'],
+  };
+
+  function detailsFor(slide) {
+    if (slide.number === 5 || slide.number === 17) {
+      return writingSteps.map((item) => ({...item, media: slide.media[0]}));
+    }
+    if (explanation[slide.number]) {
+      const media = {image: slide.image, aspect: 16 / 9, label: slide.alt};
+      return explanation[slide.number].map((item) => ({...item, media}));
+    }
+    return slide.media.map((media, i) => ({
+      label: slide.number === 15 ? (i ? '단계 선택' : '로그인') : '전체',
+      title: media.label,
+      media,
+      description: mediaDescription[slide.number]?.[i] || '',
+    }));
+  }
+  const slideDetails = slides.map(detailsFor);
+  const sync = new window.PresentationSync({
+    slideCount: slides.length,
+    onState: render,
+    onConnection(connected) {
+      const status = $('#connection');
+      status.textContent = connected ? '관객 화면 연결됨' : '관객 화면 연결 대기';
+      status.className = connected ? 'connected' : 'disconnected';
+      if (connected) $('#popup-help').hidden = true;
+    },
+  });
+  const isPresenter = sync.mode === 'presenter';
+  const frame = isPresenter ? $('#presenter-frame') : $('#audience-frame');
+  const focusTools = isPresenter ? $('#presenter-focus-tools') : $('#audience-focus-tools');
+  $('#audience').hidden = isPresenter;
+  $('#presenter').hidden = !isPresenter;
+  const contents = $('#contents-dialog');
+  const notesDialog = $('#notes-dialog');
+  let currentMediaArea;
+  let lastFrameKey = '';
+  let lastSlide = -1;
+  let lastFocusKey = '';
+  let contentsReady = false;
+
+  const fitMedia = new ResizeObserver((entries) => {
+    for (const {target, contentRect} of entries) {
+      const box = target.firstElementChild;
+      const aspect = Number(box.dataset.aspect);
+      const width = Math.min(contentRect.width, contentRect.height * aspect);
+      box.style.width = width + 'px';
+      box.style.height = width / aspect + 'px';
+    }
+  });
+
+  function boxPosition(element, bounds) {
+    for (const [part, value] of [
+      ['left', bounds.x], ['top', bounds.y], ['width', bounds.w], ['height', bounds.h],
+    ]) element.style[part] = 100 * value + '%';
+  }
+
+  function picture(item, className, alt) {
+    const image = node('img', className);
+    image.alt = alt;
+    image.src = item.image;
+    image.draggable = false;
+    return image;
+  }
+
+  function focusPanel(item, step, slide) {
+    const section = node('section', 'focus-screen');
+    const mediaArea = node('div', 'focus-image-area');
+    const mediaBox = node('div', 'focus-media-box');
+    mediaBox.dataset.aspect = item.media.aspect;
+    mediaBox.append(picture(item.media, 'focus-image', item.media.label));
+    if (item.rect) {
+      const [x,y,w,h] = item.rect;
+      const spot = node('div','focus-ring');
+      boxPosition(spot,{x,y,w,h});
+      spot.setAttribute('aria-hidden','true');
+      const number = slide.number === 5 || slide.number === 17 ? step - 1 : step;
+      spot.append(node('span','ring-number', String(number)));
+      mediaBox.append(spot);
+    }
+    mediaArea.append(mediaBox);
+    const explanation = node('div','focus-explain');
+    explanation.append(
+      node('span','focus-explain-kicker', slide.media.length ? '에이두 한글 실제 화면' : '수업 사례 자세히 보기'),
+      node('h2','',item.title),
+      node('p','',item.description),
+      node('strong','', pad(slide.number) + ' / ' + pad(slides.length)),
+    );
+    section.append(mediaArea, explanation);
+    return {section, mediaArea};
+  }
+
+  function slidePanel(slide) {
+    const fragment = document.createDocumentFragment();
+    fragment.append(picture(slide,'slide-image',slide.alt));
+    if (!isPresenter) {
+      for (const link of slide.links) {
+        const anchor = node('a','slide-link');
+        anchor.href = link.url;
+        anchor.target = '_blank';
+        anchor.rel = 'noreferrer noopener';
+        anchor.setAttribute('aria-label',link.label);
+        anchor.title = link.label;
+        boxPosition(anchor,link);
+        fragment.append(anchor);
+      }
+      for (const [i, media] of slide.media.entries()) {
+        const enlarge = node('button','slide-link slide-media-hit');
+        enlarge.type = 'button';
+        enlarge.dataset.action = 'detail';
+        enlarge.dataset.step = String(i + 1);
+        enlarge.setAttribute('aria-label',media.label + ' 확대');
+        enlarge.title = '실제 화면 확대';
+        boxPosition(enlarge,media);
+        fragment.append(enlarge);
+      }
+    }
+    return fragment;
+  }
+
+  function makeButton(label, action, className = 'button quiet') {
+    const elem = node('button',className,label);
+    elem.type = 'button';
+    elem.dataset.action = action;
+    return elem;
+  }
+
+  function renderFocusTools(slide, details, step) {
+    if (!details.length) {
+      if (focusTools.childNodes.length) focusTools.replaceChildren();
+      return;
+    }
+    const buttons = [];
+    if (step > 0) {
+      buttons.push(makeButton('슬라이드로', 'close-detail'));
+      for (const [i,item] of details.entries()) {
+        const option = makeButton(item.label, 'detail', 'button quiet step-button');
+        option.dataset.step = String(i + 1);
+        option.setAttribute('aria-pressed', String(i + 1 === step));
+        buttons.push(option);
+      }
+    } else {
+      buttons.push(makeButton(slide.media.length ? '화면 확대' : '순서대로 살펴보기', 'detail'));
+    }
+    focusTools.replaceChildren(...buttons);
+  }
+
+  function render(state) {
+    const slide = slides[state.slide];
+    const details = slideDetails[state.slide];
+    const step = state.step <= details.length ? state.step : 0;
+    const detail = step ? details[step - 1] : null;
+    const frameKey = state.slide + '/' + step;
+    if (lastFrameKey !== frameKey) {
+      const priorFocus = document.activeElement?.closest('.focus-tools, .slide-media-hit');
+      if (currentMediaArea) fitMedia.unobserve(currentMediaArea);
+      currentMediaArea = null;
+      if (detail) {
+        const {section, mediaArea} = focusPanel(detail,step,slide);
+        frame.replaceChildren(section);
+        currentMediaArea = mediaArea;
+        fitMedia.observe(mediaArea);
+      } else {
+        frame.replaceChildren(slidePanel(slide));
+      }
+      renderFocusTools(slide,details,step);
+      if (priorFocus) focusTools.querySelector('[aria-pressed="true"], button')?.focus({preventScroll:true});
+      lastFrameKey = frameKey;
+    }
+
+    const mask = frame.querySelector('.blackout');
+    if (state.blackout && !isPresenter && !mask) {
+      const blackout = node('div','blackout');
+      blackout.setAttribute('aria-label','관객 화면 가림');
+      frame.append(blackout);
+    } else if ((!state.blackout || isPresenter) && mask) mask.remove();
+    document.body.classList.toggle('blackout-active', state.blackout && !isPresenter);
+    $$('[data-action="blackout"]').forEach((button) => {
+      button.setAttribute('aria-pressed',String(state.blackout));
+      button.textContent = state.blackout ? '관객 화면 다시 보이기' : '관객 화면 가리기';
+    });
+
+    if (lastSlide !== state.slide) {
+      const counter = pad(slide.number) + ' / ' + pad(slides.length);
+      $('#audience-counter').textContent = $('#presenter-counter').textContent = counter;
+      $('#audience-section').textContent = slide.section;
+      $('.progress-track').setAttribute('aria-valuemax', String(slides.length));
+      $('.progress-track').setAttribute('aria-valuenow', String(slide.number));
+      $('.progress-track span').style.width = 100 * slide.number / slides.length + '%';
+      $('#presenter-title').textContent = slide.title;
+      $('#presenter-notes').textContent = slide.notes;
+      $('#inline-notes').textContent = slide.notes;
+      $('#presenter-notes').scrollTop = 0;
+      const next = slides[state.slide+1];
+      $('#next-preview').replaceChildren(next ? picture(next, '', '다음 슬라이드 ' + next.title) : node('p','','마지막 슬라이드입니다.'));
+      $('#next-title').textContent = next?.title ?? '';
+      $('#next-title').hidden = !next;
+      $('#next-number').textContent = next ? pad(next.number) : '';
+      if (contentsReady) setCurrentInContents();
+      $('#announcement').textContent = slide.number + '쪽, ' + slide.title;
+      if (!isPresenter && next) new Image().src = next.image;
+      lastSlide = state.slide;
+    }
+    if (lastFocusKey !== frameKey) {
+      for (const el of [$('#mobile-focus-description'), $('#presenter-step-description')]) {
+        el.textContent = detail ? detail.title + ' · ' + detail.description : '';
+        el.hidden = !detail;
+      }
+      if (detail) $('#announcement').textContent = detail.title + '. ' + detail.description;
+      lastFocusKey = frameKey;
+    }
+    $$('[data-action="previous"]').forEach((button) => {button.disabled = state.slide === 0 && !step;});
+    $$('[data-action="next"]').forEach((button) => {button.disabled = state.slide === slides.length-1 && (!step || step === details.length);});
+  }
+
+  function goTo(slide) {
+    sync.setState({slide,step:0});
+  }
+
+  function move(direction) {
+    const {slide,step} = sync.state;
+    const max = slideDetails[slide].length;
+    if (step && step <= max && (direction < 0 || step < max)) {
+      sync.setState({step:step + direction});
+      return;
+    }
+    const target = slide + direction;
+    if (target >= 0 && target < slides.length) goTo(target);
+  }
+
+  function openDetail(step = 1) {
+    const max = slideDetails[sync.state.slide].length;
+    if (max) sync.setState({step:Math.max(0, Math.min(max, step))});
+  }
+
+  function setCurrentInContents() {
+    for (const thumb of $$('#contents-grid button')) {
+      if (Number(thumb.dataset.index) === sync.state.slide) thumb.setAttribute('aria-current','page');
+      else thumb.removeAttribute('aria-current');
+    }
+  }
+
+  function openContents() {
+    if (!contentsReady) {
+      const pool = document.createDocumentFragment();
+      for (const [i,slide] of slides.entries()) {
+        const thumbnail = makeButton('', 'go', 'thumbnail');
+        thumbnail.dataset.index = String(i);
+        const preview = picture(slide, '', '');
+        preview.loading = 'lazy';
+        thumbnail.append(preview,node('span','',pad(slide.number) + ' · ' + slide.section),node('strong','',slide.title));
+        pool.append(thumbnail);
+      }
+      $('#contents-grid').append(pool);
+      contentsReady = true;
+    }
+    setCurrentInContents();
+    if (!contents.open) contents.showModal();
+    const current = $('#contents-grid [aria-current="page"]');
+    current?.focus({preventScroll:true});
+    current?.scrollIntoView({block:'nearest'});
+  }
+
+  function showPresenter() {
+    if (sync.openPresenter()) {
+      $('#popup-help').hidden = true;
+      return;
+    }
+    $('#presenter-tab-link').href = sync.presenterURL();
+    $('#popup-help').hidden = false;
+    $('#presenter-tab-link').focus();
+  }
+
+  let manualFullscreen = false;
+  function updateFullscreen() {
+    const full = Boolean(document.fullscreenElement || manualFullscreen);
+    document.body.classList.toggle('fullscreen-view',full);
+    $('.header-actions [data-action="fullscreen"]').textContent = full ? '전체 화면 끝내기' : '전체 화면';
+  }
+  async function toggleFullscreen() {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (manualFullscreen) manualFullscreen = false;
+    else {
+      try {
+        await document.documentElement.requestFullscreen();
+      } catch {
+        manualFullscreen = true;
+        $('#announcement').textContent = '발표 화면의 조작 도구를 숨겼습니다.';
+      }
+    }
+    updateFullscreen();
+  }
+  document.addEventListener('fullscreenchange',updateFullscreen);
+
+  let elapsed = 0;
+  let timerStart = null;
+  function updateTimer() {
+    const seconds = Math.max(0,Math.floor((elapsed+(timerStart ? Date.now()-timerStart : 0))/1000));
+    const hours = Math.floor(seconds/3600);
+    const minutes = Math.floor(seconds/60)%60;
+    $('#timer').textContent = (hours ? pad(hours) + ':' : '') + pad(minutes) + ':' + pad(seconds%60);
+    $('#timer-toggle').textContent = timerStart ? '일시정지' : (elapsed ? '계속' : '시작');
+  }
+  function toggleTimer() {
+    if (timerStart) {elapsed += Date.now()-timerStart; timerStart = null;}
+    else timerStart = Date.now();
+    updateTimer();
+  }
+  if (isPresenter) window.setInterval(updateTimer,250);
+
+  const actions = {
+    previous: () => move(-1),
+    next: () => move(1),
+    go: (button) => { contents.close(); goTo(Number(button.dataset.index)); },
+    contents: openContents,
+    'close-dialog': (button) => button.closest('dialog').close(),
+    detail: (button) => openDetail(Number(button.dataset.step || 1)),
+    'close-detail': () => sync.setState({step:0}),
+    presenter: showPresenter,
+    'dismiss-popup': () => { $('#popup-help').hidden = true; },
+    'inline-notes': () => { $('#popup-help').hidden = true; notesDialog.showModal(); },
+    fullscreen: toggleFullscreen,
+    blackout: () => sync.setState({blackout:!sync.state.blackout}),
+    'focus-audience': () => {
+      if (sync.focusAudience()) return;
+      window.open(sync.audienceURL(),'aiedue-audience-' + sync.session);
+    },
+    'timer-toggle': toggleTimer,
+    'timer-reset': () => { elapsed = 0; timerStart = null; updateTimer(); },
+  };
+  document.addEventListener('click',(event) => {
+    const button = event.target.closest('button[data-action]');
+    if (button && !button.disabled) actions[button.dataset.action]?.(button);
+    const fileMenu = $('.file-menu');
+    if (fileMenu.open && !fileMenu.contains(event.target)) fileMenu.open = false;
+  });
+  $('.skip-link').addEventListener('click',(event) => {
+    event.preventDefault();
+    const target = isPresenter ? $('#presenter-content') : $('#main-content');
+    target.tabIndex = -1;
+    target.focus();
+  });
+
+  document.addEventListener('keydown',(event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+    if (contents.open || notesDialog.open) return;
+    if (event.target.closest('input, textarea, select, [contenteditable]')) return;
+    const key = event.key.toLowerCase();
+    const navNext = ['arrowright','arrowdown','pagedown',' '];
+    const navPrev = ['arrowleft','arrowup','pageup'];
+    if (key === ' ' && event.target.closest('button, summary')) return;
+    if (navNext.includes(key)) move(1);
+    else if (navPrev.includes(key)) move(-1);
+    else if (key === 'home') goTo(0);
+    else if (key === 'end') goTo(slides.length-1);
+    else if (key === 'f' && !isPresenter) toggleFullscreen();
+    else if (key === 'p' && !isPresenter) showPresenter();
+    else if (key === 'b') actions.blackout();
+    else if (key === 'd') {
+      const {slide,step} = sync.state;
+      openDetail(step >= slideDetails[slide].length ? 0 : step + 1);
+    } else if (key === 'escape') {
+      if (manualFullscreen) {manualFullscreen = false; updateFullscreen();}
+      else if (sync.state.step) sync.setState({step:0});
+      else if (sync.state.blackout) sync.setState({blackout:false});
+      else {$('#popup-help').hidden = true; return;}
+    } else return;
+    event.preventDefault();
+  });
+
+  const fileMenu = $('#files');
+  for (const file of files) {
+    const link = node('a','',file.label);
+    link.href = file.url;
+    if (!file.inline || file.embedded) link.download = file.name;
+    else {link.target = '_blank'; link.rel = 'noopener';}
+    if (file.embedded) {
+      link.addEventListener('click',(event) => {
+        event.preventDefault();
+        const bytes = Uint8Array.from(atob(file.embedded), (char)=>char.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes],{type:file.mime}));
+        const save = node('a','');
+        save.href = url;
+        save.download = file.name;
+        save.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1200);
+      });
+    }
+    fileMenu.append(link);
+  }
+})();

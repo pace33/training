@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>에이두 한글 · 교사 연수</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">발표 화면으로</a>
+  <div id="audience" class="audience">
+    <header class="app-header">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">한</span><span><strong>에이두 한글</strong><small>특수학교 교사 연수</small></span></div>
+      <div class="header-actions">
+        <button type="button" class="button quiet" data-action="contents" aria-haspopup="dialog">슬라이드 목록</button>
+        <button type="button" class="button quiet" data-action="fullscreen" title="F">전체 화면</button>
+        <button type="button" class="button primary" data-action="presenter" title="P">발표자 보기 <span aria-hidden="true">↗</span></button>
+        <details class="file-menu">
+          <summary class="button quiet">파일 <span aria-hidden="true">⌄</span></summary>
+          <div class="menu-items" id="files"></div>
+        </details>
+      </div>
+    </header>
+    <main class="stage-area" id="main-content" aria-label="관객용 발표 화면">
+      <div class="frame" id="audience-frame"></div>
+      <button type="button" class="button quiet exit-fullscreen" data-action="fullscreen" aria-label="전체 화면 끝내기">전체 화면 끝내기</button>
+    </main>
+    <footer class="audience-footer">
+      <div class="progress-track" role="progressbar" aria-label="발표 진행" aria-valuemin="1" aria-valuemax="28" aria-valuenow="1"><span></span></div>
+      <div class="toolbar">
+        <div class="slide-meta">
+          <button type="button" class="page-counter" data-action="contents" aria-label="슬라이드 목록 열기" id="audience-counter"></button>
+          <span id="audience-section" class="section-name"></span>
+        </div>
+        <div class="controls">
+          <button type="button" class="button nav-button" data-action="previous" aria-label="이전" title="왼쪽 화살표">←</button>
+          <button type="button" class="button nav-button" data-action="next" aria-label="다음" title="오른쪽 화살표 또는 스페이스바">→</button>
+        </div>
+        <div id="audience-focus-tools" class="focus-tools"></div>
+      </div>
+      <p id="mobile-focus-description" class="mobile-focus-description" hidden></p>
+    </footer>
+    <div class="popup-help" id="popup-help" hidden>
+      <strong>발표자 창을 새 탭으로 열 수 있습니다.</strong>
+      <a class="button primary" id="presenter-tab-link" target="_blank" rel="opener">발표자 화면 새 탭으로 열기 ↗</a>
+      <button type="button" class="button quiet" data-action="inline-notes">현재 창에서 노트 보기</button>
+      <button type="button" class="text-button" data-action="dismiss-popup" aria-label="안내 닫기">×</button>
+    </div>
+  </div>
+
+  <div id="presenter" class="presenter" hidden>
+    <header class="app-header presenter-header">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">한</span><span><strong>발표자 보기</strong><small id="connection" role="status">관객 화면 연결 대기</small></span></div>
+      <div class="header-actions">
+        <button type="button" class="button quiet" data-action="contents" aria-haspopup="dialog">슬라이드 목록</button>
+        <button type="button" class="button quiet" data-action="blackout" aria-pressed="false" title="B">관객 화면 가리기</button>
+        <button type="button" class="button primary" data-action="focus-audience">관객 창으로 ↗</button>
+      </div>
+    </header>
+    <main id="presenter-content" class="presenter-main">
+      <section class="presenter-current" aria-label="현재 슬라이드">
+        <div class="presenter-strip">
+          <div><span class="eyebrow">현재 슬라이드</span><h1 id="presenter-title"></h1></div>
+          <span class="page-counter" id="presenter-counter"></span>
+        </div>
+        <div class="frame presenter-frame" id="presenter-frame"></div>
+        <div class="presenter-controls">
+          <button type="button" class="button nav-button labeled" data-action="previous">← 이전</button>
+          <button type="button" class="button nav-button labeled" data-action="next">다음 →</button>
+          <div id="presenter-focus-tools" class="focus-tools"></div>
+        </div>
+        <p id="presenter-step-description" class="presenter-step-description" hidden></p>
+        <div class="projection-tip" id="projection-tip">관객 창을 프로젝터 화면으로 옮긴 뒤 전체 화면을 누르세요.</div>
+      </section>
+      <aside class="presenter-sidebar">
+        <div class="clock-card">
+          <div><span class="eyebrow">경과 시간</span><div id="timer" class="timer-value" aria-label="발표 경과 시간">00:00</div></div>
+          <div class="timer-actions">
+            <button type="button" class="button quiet" data-action="timer-toggle" id="timer-toggle">시작</button>
+            <button type="button" class="button quiet" data-action="timer-reset">초기화</button>
+          </div>
+        </div>
+        <section class="note-card">
+          <div class="card-heading"><h2>발표자 노트</h2><span>발표자만 표시</span></div>
+          <div id="presenter-notes" class="notes-body"></div>
+        </section>
+        <section class="next-card">
+          <div class="card-heading"><h2>다음 슬라이드</h2><span id="next-number"></span></div>
+          <div id="next-preview"></div>
+          <p id="next-title"></p>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="contents-dialog" class="contents-dialog" aria-labelledby="contents-title">
+    <div class="dialog-header"><div><h2 id="contents-title">슬라이드 목록</h2><p>연수 자료 28장</p></div><button type="button" class="button quiet" data-action="close-dialog">닫기 <span aria-hidden="true">×</span></button></div>
+    <div class="contents-grid" id="contents-grid"></div>
+  </dialog>
+  <dialog id="notes-dialog" class="notes-dialog" aria-labelledby="inline-notes-title">
+    <div class="dialog-header"><h2 id="inline-notes-title">발표자 노트</h2><button type="button" class="button quiet" data-action="close-dialog">닫기 <span aria-hidden="true">×</span></button></div>
+    <div class="notes-body" id="inline-notes"></div>
+  </dialog>
+  <div class="announcement" aria-live="polite" id="announcement"></div>
+  <script defer src="slides.js"></script><script defer src="sync.js"></script><script defer src="app.js"></script>
+</body>
+</html>
