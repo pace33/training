@@ -132,6 +132,14 @@
   function slidePanel(slide) {
     const fragment = document.createDocumentFragment();
     fragment.append(picture(slide,'slide-image',slide.alt));
+    for (const jump of slide.jumps ?? []) {
+      const link = makeButton('', 'go', 'slide-link agenda-hit');
+      link.dataset.index = String(jump.target - 1);
+      link.setAttribute('aria-label', jump.label + ' · ' + jump.target + '쪽으로 이동');
+      link.title = jump.label + ' · ' + jump.target + '쪽';
+      boxPosition(link, jump);
+      fragment.append(link);
+    }
     if (!isPresenter) {
       for (const link of slide.links) {
         const anchor = node('a','slide-link');
@@ -350,7 +358,7 @@
   const actions = {
     previous: () => move(-1),
     next: () => move(1),
-    go: (button) => { contents.close(); goTo(Number(button.dataset.index)); },
+    go: (button) => { if (contents.open) contents.close(); goTo(Number(button.dataset.index)); },
     contents: openContents,
     'close-dialog': (button) => button.closest('dialog').close(),
     detail: (button) => openDetail(Number(button.dataset.step || 1)),

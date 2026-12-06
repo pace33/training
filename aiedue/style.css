@@ -161,6 +161,7 @@ dialog::backdrop { background: #05110dd4; }
   .progress-track span { transition: width 200ms; }
 }
 .slide-media-hit { margin: 0; padding: 0; border: 0; background: transparent; cursor: zoom-in; }
+.agenda-hit { margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
 @media (max-width: 570px) and (orientation: portrait) {
   .stage-area > .frame:has(.focus-screen) { width: 100cqw; height: min(100cqh, 123cqw); aspect-ratio: auto; }
   .presenter-frame:has(.focus-screen) { aspect-ratio: 4 / 5; }
