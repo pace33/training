@@ -19,19 +19,14 @@
   ];
   const explanation = {
     4: [
-      {label:'① 어려움',title:'교과 어휘에서 막히는 학생',description:'생태계 단원에서 낯선 핵심어와 긴 설명을 읽기 어려우면 분류 활동에 참여하기 어렵습니다.',rect:[.047,.275,.277,.486]},
-      {label:'② 어휘 학습',title:'핵심어를 학생 수준에 맞게 학습',description:'교사가 실제 교과자료에서 핵심어를 선정하고, 쉬운 설명과 수준별 지문 및 문제를 제공합니다.',rect:[.361,.275,.277,.486]},
-      {label:'③ 탐구 활동',title:'같은 교과 목표로 돌아가기',description:'나무·곤충과 물·햇빛·공기를 분류합니다. 새로 확인한 어려운 단어는 다음 국어 학습으로 연결합니다.',rect:[.676,.275,.277,.486]},
-    ],
-    5: [
-      {label:'① 실제 오류',title:'고기를 거기로 읽거나 씀',description:'보고서의 학생 S1은 익숙한 낱말을 읽을 수 있었지만 ㅓ와 ㅗ를 자주 혼동했습니다.',rect:[.047,.275,.277,.486]},
-      {label:'② 집중 학습',title:'ㅓ와 ㅗ의 소리와 글자 연결',description:'2단계 한글 해득에서 ㄱ+ㅓ=거, ㄱ+ㅗ=고를 확인합니다.',rect:[.361,.275,.277,.486]},
-      {label:'③ 반복 지도',title:'낱말에 적용하고 오답 복습',description:'거미·고기·머리·모자를 읽고 쓰며 오답 기록을 다음 수업에 반영합니다.',rect:[.676,.275,.277,.486]},
+      {label: '① 과제', title: '어느 낱말에서 막혔을까요?', description: '“비생물 요소를 골라 보세요.”에서 답을 고르지 못했다면, 낱말 뜻과 분류 기준 중 어디가 어려운지 살핍니다.', rect: [.050, .293, .280, .509]},
+      {label: '② 낱말 지원', title: '낱말 뜻을 먼저 풀어 주기', description: '에이두 한글 3단계 교과 맞춤쓰기에 교과 낱말을 넣고, 쉬운 말과 그림으로 뜻을 설명합니다.', rect: [.369, .291, .582, .157]},
+      {label: '③ 분류 활동', title: '같은 과제로 돌아가기', description: '나무·곤충과 물·햇빛을 모둠에서 분류합니다. 교사는 학생이 적용한 기준을 확인합니다.', rect: [.366, .536, .587, .271]},
     ],
     6: [
-      {label:'① 수준 차이',title:'필요한 글자와 낱말부터',description:'학생별 한글 해득 수준과 오류에 맞춰 지도 내용을 정합니다.',rect:[.047,.275,.906,.146]},
-      {label:'② 자료 제작',title:'실제 교과 자료에서 핵심어 선정',description:'교과서와 활동지의 핵심어를 학생 수준에 맞게 재구성해 교과 참여를 지원합니다.',rect:[.047,.443,.906,.146]},
-      {label:'③ 수업 연계',title:'교과에서 발견한 어려움을 다시 지도',description:'교과 활동의 오류를 다음 국어 수업에 반영하여 한글 해득과 교과 학습을 연결합니다.',rect:[.047,.611,.906,.146]},
+      {label: '① 교과 낱말', title: '과학 시간에는 낱말부터', description: '3단계에서 교과 낱말의 뜻을 익히고, 모둠 분류 활동에서 학생이 고른 기준을 확인합니다.', rect: [.048, .361, .904, .163]},
+      {label: '② 한글 쓰기', title: '쓰기 시간에는 첫 획부터', description: '2단계에서 시작 위치와 방향을 연습하고, 활동지에서 어느 정도의 안내가 더 필요한지 살핍니다.', rect: [.048, .538, .904, .156]},
+      {label: '③ 다음 지도', title: '연습을 교실과 이어 주기', description: '교사가 시작 단계를 고르고, 교실에서 한 활동과 학습 기록을 함께 보며 다음 연습을 정합니다.', rect: [.048, .733, .904, .158]},
     ],
   };
   const mediaDescription = {
@@ -45,7 +40,7 @@
   };
 
   function detailsFor(slide) {
-    if (slide.number === 17) {
+    if (slide.number === 5 || slide.number === 17) {
       return writingSteps.map((item) => ({...item, media: slide.media[0]}));
     }
     if (explanation[slide.number]) {
@@ -118,7 +113,7 @@
       const spot = node('div','focus-ring');
       boxPosition(spot,{x,y,w,h});
       spot.setAttribute('aria-hidden','true');
-      const number = slide.number === 17 ? step - 1 : step;
+      const number = slide.number === 5 || slide.number === 17 ? step - 1 : step;
       spot.append(node('span','ring-number', String(number)));
       mediaBox.append(spot);
     }
