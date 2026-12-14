@@ -51,6 +51,11 @@
         {label:'④ 복습', title:'같은 배움 다시 열기', description:'배움 2 오른쪽의 ‘복습하기’를 누릅니다. 혼자서 ㅏ와 ㅓ를 구분해 쓰는지 보고 다음 배움으로 넘어갈지 정합니다.',media:list,rect:[.811,.625,.139,.145]},
       ];
     }
+    if (slide.reportScenes) {
+      return [...slide.media, ...slide.extraMedia].map(media => ({
+        label: media.tab, title: media.label, media, description: media.description
+      }));
+    }
     if (slide.captureLesson) return slide.media.map(media=>({label:'화면 확대',title:media.label,media,description:media.description}));
     if (sourcePage === 17 || sourcePage === 5) {
       return writingSteps.map((item) => ({...item, media: slide.media[0]}));
@@ -170,7 +175,7 @@
       caption.style.cssText = 'position:absolute;left:4.6%;top:4.4%;width:40%;height:6.2%;padding-left:.4%;display:flex;align-items:center;background:#fafbf5;color:#195b4c;font-size:1.75cqw;font-weight:700;pointer-events:none';
       fragment.append(caption);
     }
-    if (slide.originalPage || slide.captureLesson) {
+    if (slide.originalPage || slide.captureLesson || slide.reportScenes) {
       const page = node('span','',pad(slide.number));
       page.setAttribute('aria-hidden','true');
       page.style.cssText = 'position:absolute;left:91%;top:93.65%;width:3.8%;height:4.1%;display:grid;place-items:center;background:#f8f9f3;color:#195b4c;font-size:1.56cqw;font-weight:700;z-index:1;pointer-events:none';
