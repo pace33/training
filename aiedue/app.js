@@ -179,6 +179,7 @@
       const page = node('span','',pad(slide.number));
       page.setAttribute('aria-hidden','true');
       page.style.cssText = 'position:absolute;left:91%;top:93.65%;width:3.8%;height:4.1%;display:grid;place-items:center;background:#f8f9f3;color:#195b4c;font-size:1.56cqw;font-weight:700;z-index:1;pointer-events:none';
+      if (slide.folio) page.style.background = slide.folio;
       if (slide.title === 'AI는 학생의 배움을 돕는 도구입니다') {
         page.style.background = '#132b25';
         page.style.color = '#dfefa9';
