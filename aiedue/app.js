@@ -110,7 +110,23 @@
   function picture(item, className, alt) {
     const image = node('img', className);
     image.alt = alt;
-    image.src = item.image;
+    const source = item.image;
+    const isAsset = typeof source === 'string' && source.startsWith('assets/');
+    let attempt = 0;
+    image.addEventListener('error', () => {
+      attempt += 1;
+      if (isAsset && attempt === 1) {
+        image.src = new URL(source + '?v=20261214-repair', document.baseURI).href;
+      } else if (isAsset && attempt === 2) {
+        image.src = 'https://raw.githubusercontent.com/pace33/training/main/aiedue/' + source;
+      } else if (attempt <= (isAsset ? 3 : 1)) {
+        const words = String(alt || item.title || '자료를 불러오지 못했습니다.').match(/.{1,34}/gu) || ['자료를 불러오지 못했습니다.'];
+        const escape = value => String(value).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+        const lines = words.slice(0, 10).map((word,i) => '<text x="100" y="' + (240+i*65) + '" font-size="46" fill="#132e28">' + escape(word) + '</text>').join('');
+        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><rect width="1920" height="1080" fill="#f8f9f3"/><text x="100" y="125" font-size="35" fill="#195b4c">원본 이미지 로딩 실패 · 내용 미리보기</text>' + lines + '</svg>');
+      }
+    });
+    image.src = isAsset ? new URL(source, document.baseURI).href : source;
     image.draggable = false;
     return image;
   }
