@@ -57,7 +57,7 @@
       }));
     }
     if (slide.captureLesson) return slide.media.map(media=>({label:'화면 확대',title:media.label,media,description:media.description}));
-    if (sourcePage === 17 || sourcePage === 5) {
+    if ((sourcePage === 17 || sourcePage === 5) && slide.media.length) {
       return writingSteps.map((item) => ({...item, media: slide.media[0]}));
     }
     if (explanation[sourcePage]) {
