@@ -51,6 +51,16 @@
         {label:'④ 복습', title:'같은 배움 다시 열기', description:'배움 2 오른쪽의 ‘복습하기’를 누릅니다. 혼자서 ㅏ와 ㅓ를 구분해 쓰는지 보고 다음 배움으로 넘어갈지 정합니다.',media:list,rect:[.811,.625,.139,.145]},
       ];
     }
+    if (slide.lessonDemo) {
+      const [listen,practice,list] = slides.find(s=>s.originalPage===5).detailMedia;
+      return [
+        {label:'① 듣기',title:'모음 소리 듣기',description:'위쪽의 ㅏ, ㅓ, ㅡ, ㅣ를 눌러 소리를 듣고 따라 말해 보세요.',media:listen},
+        {label:'② 고르기',title:'듣고 글자 고르기',description:'‘소리 듣기’를 누르고 아래에서 들은 소리와 같은 글자를 고르세요.',media:listen},
+        {label:'③ 쓰기',title:'획순 따라 쓰기',description:'손가락이나 마우스로 네 글자를 따라 써 보세요. ‘다시 쓰기’를 누르면 쓴 선이 지워집니다.',media:practice},
+        {label:'④ 복습',title:'같은 배움 다시 열기',description:'배움 2의 ‘복습하기’를 눌러 다시 연습하세요. 마지막에는 화면을 가리고 혼자 써 봅니다.',media:list},
+        {label:'⑤ 글자 연습',title:'글자 연습 화면',description:'글자·낱말·문장 중 글자 연습을 고른 화면입니다. 주황색 선을 따라 ㅡ를 써 보세요.',media:slide.media[0]}
+      ];
+    }
     if (sourcePage === 17 || sourcePage === 5) {
       return writingSteps.map((item) => ({...item, media: slide.media[0]}));
     }
@@ -132,6 +142,60 @@
     return image;
   }
 
+  function lessonHit(parent,label,[x,y,w,h],run,highlight=false) {
+    const b=node('button','slide-link');
+    b.type='button'; b.title=label; b.setAttribute('aria-label',label);
+    b.style.cssText='padding:0;border:0;background:transparent;cursor:pointer;';
+    if(highlight)b.style.boxShadow='inset 0 0 0 0.28cqw #f59a23';
+    b.onmouseenter=()=>b.style.background='#1b67501a';
+    b.onmouseleave=()=>b.style.background='transparent';
+    boxPosition(b,{x,y,w,h}); b.onclick=run; parent.append(b);return b;
+  }
+  function lessonActivity(box,copy,step){
+    copy.firstElementChild.textContent='배움 2 · 연수용 체험';
+    const status=copy.querySelector('p');
+    status.setAttribute('aria-live','polite');
+    const next=makeButton(step===4?'복습하기':step===5?'배움 목록':'다음 활동','detail');
+    next.dataset.step=String(step===4?1:step===5?0:step+1);
+    copy.insertBefore(next,copy.lastElementChild);
+    const hit=(...args)=>lessonHit(box,...args);
+    if(step===4){
+      hit('배움 2 복습하기',[.79,.619,.16,.165],()=>openDetail(1),true);
+      hit('배움 2 다시 열기',[.05,.62,.73,.16],()=>openDetail(1));return;
+    }
+    if(step<=2){
+      const sounds={'ㅏ':'아','ㅓ':'어','ㅡ':'으','ㅣ':'이'};
+      function speak(g){
+        const fallback=()=>status.textContent='소리가 나지 않으면 교사가 “'+sounds[g]+'”라고 읽어 주세요.';
+        if(!window.speechSynthesis)return fallback();
+        speechSynthesis.cancel();
+        const u=new SpeechSynthesisUtterance(sounds[g]); u.lang='ko-KR';u.rate=.82;
+        u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))fallback()};
+        speechSynthesis.speak(u);
+      }
+      let goal='ㅓ', solved=false, played=false;
+      ['ㅏ','ㅓ','ㅡ','ㅣ'].forEach((g,i)=>hit(g+' 듣기',[.028+i%2*.477,.093+Math.floor(i/2)*.155,.466,.14],()=>{
+        status.textContent=g+' 소리를 듣고 따라 말해 보세요.';speak(g);
+      },step===1));
+      hit('문제 소리 듣기',[.374,.53,.25,.1],()=>{
+        if(solved)goal=({'ㅓ':'ㅏ','ㅏ':'ㅣ','ㅣ':'ㅡ','ㅡ':'ㅓ'})[goal];
+        solved=false;played=true;status.textContent='아래에서 들은 소리와 같은 글자를 고르세요.';speak(goal);
+      },step===2);
+      ['ㅣ','ㅏ','ㅓ','ㅡ'].forEach((g,i)=>hit(g+' 선택',[.028+i%2*.477,.698+Math.floor(i/2)*.155,.466,.14],()=>{
+        if(!played||solved){status.textContent='먼저 ‘소리 듣기’를 눌러 주세요.';return}
+        solved=g===goal;status.textContent=solved?'맞아요! '+goal+'입니다. ‘소리 듣기’를 누르면 다음 문제가 나옵니다.':'다시 들어 보세요.';if(!solved)speak(goal);
+      }));return;
+    }
+    const canvas=node('canvas','');canvas.width=1600;canvas.height=600;
+    canvas.style.cssText='position:absolute;touch-action:none;cursor:crosshair';
+    boxPosition(canvas,step===3?{x:.07,y:.33,w:.856,h:.44}:{x:.16,y:.1,w:.68,h:.72});
+    const ctx=canvas.getContext('2d');ctx.lineWidth=17;ctx.lineCap='round';ctx.strokeStyle='#1257ac';
+    function point(e){let r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*600/r.height]}
+    canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(...point(e))};
+    canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){ctx.lineTo(...point(e));ctx.stroke()}};
+    box.append(canvas);
+    hit('다시 쓰기',step===3?[.055,.868,.888,.081]:[.65,.92,.31,.08],()=>ctx.clearRect(0,0,1600,600),true);
+  }
   function focusPanel(item, step, slide) {
     const section = node('section', 'focus-screen');
     const mediaArea = node('div', 'focus-image-area');
@@ -155,6 +219,7 @@
       node('p','',item.description),
       node('strong','', pad(slide.number) + ' / ' + pad(slides.length)),
     );
+    if (slide.lessonDemo) lessonActivity(mediaBox,explanation,step);
     section.append(mediaArea, explanation);
     return {section, mediaArea};
   }
@@ -162,6 +227,13 @@
   function slidePanel(slide) {
     const fragment = document.createDocumentFragment();
     fragment.append(picture(slide,'slide-image',slide.alt));
+    if (slide.lessonDemo) {
+      const list=picture(slideDetails[slide.number-1][3].media,'','1단원 모음 배움 목록');
+      list.style.cssText='position:absolute;left:4.95%;top:33%;width:55.5%;height:53.74%;border-radius:1cqw';
+      fragment.append(list);
+      lessonHit(fragment,'배움 2 열기',[.079,.664,.499,.091],()=>openDetail(1),true);
+      slideDetails[slide.number-1].slice(0,4).forEach((item,i)=>lessonHit(fragment,item.title,[.64,(380+149*i)/1080,.308,.115],()=>openDetail(i+1)));
+    }
     if (slide.sectionCaption) {
       const caption = node('span','',slide.sectionCaption);
       caption.setAttribute('aria-hidden','true');
@@ -218,7 +290,7 @@
         boxPosition(anchor,link);
         fragment.append(anchor);
       }
-      for (const [i, media] of slide.media.entries()) {
+      for (const [i, media] of (slide.lessonDemo?[]:slide.media).entries()) {
         const enlarge = node('button','slide-link slide-media-hit');
         enlarge.type = 'button';
         enlarge.dataset.action = 'detail';
@@ -254,7 +326,7 @@
         buttons.push(option);
       }
     } else {
-      buttons.push(makeButton(slide.media.length ? '화면 확대' : '순서대로 살펴보기', 'detail'));
+      buttons.push(makeButton(slide.lessonDemo ? '배움 2 열기' : slide.media.length ? '화면 확대' : '순서대로 살펴보기', 'detail'));
     }
     focusTools.replaceChildren(...buttons);
   }
