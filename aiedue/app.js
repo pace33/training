@@ -145,6 +145,33 @@
   function slidePanel(slide) {
     const fragment = document.createDocumentFragment();
     fragment.append(picture(slide,'slide-image',slide.alt));
+    if (slide.originalPage) {
+      const page = node('span','',pad(slide.number));
+      page.setAttribute('aria-hidden','true');
+      page.style.cssText = 'position:absolute;left:91%;top:93.65%;width:3.8%;height:4.1%;display:grid;place-items:center;background:#f8f9f3;color:#195b4c;font-size:1.56cqw;font-weight:700;z-index:1;pointer-events:none';
+      fragment.append(page);
+    }
+    for (const item of slide.caseVideos ?? []) {
+      const video = document.createElement(isPresenter ? 'img' : 'video');
+      video.style.cssText = 'position:absolute;display:block;object-fit:contain;background:#173b37;border-radius:4px;z-index:1';
+      boxPosition(video,item);
+      if (isPresenter) {
+        video.src = item.poster;
+        video.alt = item.title;
+      } else {
+        video.src = item.src;
+        video.poster = item.poster;
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'none';
+        video.muted = true;
+        video.setAttribute('aria-label',item.title);
+        video.addEventListener('play',() => {
+          frame.querySelectorAll('video').forEach(other => { if (other !== video) other.pause(); });
+        });
+      }
+      fragment.append(video);
+    }
     for (const jump of slide.jumps ?? []) {
       const link = makeButton('', 'go', 'slide-link agenda-hit');
       link.dataset.index = String(jump.target - 1);
@@ -404,7 +431,7 @@
   document.addEventListener('keydown',(event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
     if (contents.open || notesDialog.open) return;
-    if (event.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (event.target.closest('input, textarea, select, video, [contenteditable]')) return;
     const key = event.key.toLowerCase();
     const navNext = ['arrowright','arrowdown','pagedown',' '];
     const navPrev = ['arrowleft','arrowup','pageup'];
