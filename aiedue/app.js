@@ -41,7 +41,7 @@
 
   function detailsFor(slide) {
     const sourcePage = slide.originalPage ?? slide.number;
-    if (slide.number === 5 && slide.detailMedia?.length >= 2) {
+    if ((slide.originalPage ?? slide.number) === 5 && slide.detailMedia?.length >= 2) {
       const [listen, practice, lessonList] = slide.detailMedia;
       const list = lessonList || slide.media[0];
       return [
@@ -148,7 +148,7 @@
       mediaBox.append(spot);
     }
     mediaArea.append(mediaBox);
-    const explanation = node('div', [4,5].includes(slide.number) ? 'focus-explain lesson-copy' : 'focus-explain');
+    const explanation = node('div', [4,5].includes(slide.originalPage ?? slide.number) ? 'focus-explain lesson-copy' : 'focus-explain');
     explanation.append(
       node('span','focus-explain-kicker', slide.media.length || item.screenshot ? '에이두 한글 실제 화면' : '수업 사례 자세히 보기'),
       node('h2','',item.title),
@@ -162,6 +162,12 @@
   function slidePanel(slide) {
     const fragment = document.createDocumentFragment();
     fragment.append(picture(slide,'slide-image',slide.alt));
+    if (slide.sectionCaption) {
+      const caption = node('span','',slide.sectionCaption);
+      caption.setAttribute('aria-hidden','true');
+      caption.style.cssText = 'position:absolute;left:4.6%;top:4.4%;width:40%;height:6.2%;padding-left:.4%;display:flex;align-items:center;background:#fafbf5;color:#195b4c;font-size:1.75cqw;font-weight:700;pointer-events:none';
+      fragment.append(caption);
+    }
     if (slide.originalPage) {
       const page = node('span','',pad(slide.number));
       page.setAttribute('aria-hidden','true');
@@ -216,7 +222,7 @@
         const enlarge = node('button','slide-link slide-media-hit');
         enlarge.type = 'button';
         enlarge.dataset.action = 'detail';
-        enlarge.dataset.step = String(slide.number === 5 && slide.detailMedia?.length >= 3 ? 3 : i + 1);
+        enlarge.dataset.step = String((slide.originalPage ?? slide.number) === 5 && slide.detailMedia?.length >= 3 ? 3 : i + 1);
         enlarge.setAttribute('aria-label',media.label + ' 확대');
         enlarge.title = '실제 화면 확대';
         boxPosition(enlarge,media);
