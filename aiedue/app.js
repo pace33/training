@@ -19,9 +19,9 @@
   ];
   const explanation = {
     4: [
-      {label: '① 과제', title: '어느 낱말에서 막혔을까요?', description: '“비생물 요소를 골라 보세요.”에서 학생이 답을 고르지 못하면, 낱말 뜻과 분류 기준 중 어디가 어려운지 살핍니다.', rect: [.050, .293, .280, .509]},
-      {label: '② 낱말 지원', title: '핵심어의 뜻 이해하기', description: '3단계 교과 맞춤쓰기로 교과 핵심어를 선정하고 쉬운 설명과 그림으로 뜻을 익힙니다.', rect: [.369, .291, .582, .239]},
-      {label: '③ 분류 활동', title: '같은 교과 과제로 연결', description: '같은 그림카드로 나무·곤충과 물·햇빛을 분류합니다. 학생이 적용한 기준을 확인합니다.', rect: [.366, .536, .587, .271]},
+      {label: '① 학생의 질문', title: '물도 생태계에 들어가요?', description: '생태계를 동식물만 모여 있는 곳으로 생각하면 물과 햇빛을 어느 쪽에 놓아야 할지 헷갈릴 수 있습니다.', rect: [.049, .294, .280, .509]},
+      {label: '② 단어의 뜻', title: '생태계를 쉬운 말로', description: '‘단어의 뜻’을 열고 그림을 보며 설명합니다. “나무는 물과 햇빛을 받아 자라요. 나무가 만든 그늘은 땅을 시원하게 해 줘요.”', view: 0},
+      {label: '③ 그림 분류', title: '물은 어디에 놓을까요?', description: '나무와 곤충은 생물 요소, 물과 햇빛은 비생물 요소로 나눕니다. 학생이 물 카드를 놓으면 왜 그쪽에 놓았는지 물어봅니다.', rect: [.369,.535,.582,.269]},
     ],
     6: [
       {label: '① 수준별 학습', title: '개별 수준과 반복 지도', description: '학생이 지금 할 수 있는 활동부터 시작하고 글자·소리·쓰기 안내를 활용하여 필요한 부분을 반복 지도합니다.', rect: [.057,.359,.891,.126]},
@@ -40,12 +40,25 @@
   };
 
   function detailsFor(slide) {
-    if (slide.number === 5 || slide.number === 17) {
+    if (slide.number === 5 && slide.detailMedia?.length === 2) {
+      const [listen, practice] = slide.detailMedia;
+      const list = slide.media[0];
+      return [
+        {label:'① 배움 선택', title:'배움 2 고르기', description:'『찬찬한글』의 배움 순서를 따른 목록입니다. ㅏ와 ㅓ의 짧은 획을 헷갈리면 1단원에서 ‘배움 2’를 고릅니다.',media:list,rect:[.049,.609,.914,.182]},
+        {label:'② 듣기', title:'듣고 고르기', description:'‘소리 듣기’를 누르고 알맞은 글자를 고릅니다. ㅏ와 ㅓ를 소리로 구별하는지 살펴봅니다.',media:listen},
+        {label:'③ 쓰기', title:'짧은 획의 방향', description:'ㅏ는 오른쪽, ㅓ는 왼쪽에 짧은 획이 붙습니다. 주황색 획을 따라 쓰고, 더 연습하려면 ‘다시 쓰기’를 누릅니다.',media:practice},
+        {label:'④ 복습', title:'같은 배움 다시 열기', description:'배움 2 오른쪽의 ‘복습하기’를 누릅니다. 혼자서 ㅏ와 ㅓ를 구분해 쓰는지 보고 다음 배움으로 넘어갈지 정합니다.',media:list,rect:[.811,.625,.139,.145]},
+      ];
+    }
+    if (slide.number === 17 || slide.number === 5) {
       return writingSteps.map((item) => ({...item, media: slide.media[0]}));
     }
     if (explanation[slide.number]) {
       const media = {image: slide.image, aspect: 16 / 9, label: slide.alt};
-      return explanation[slide.number].map((item) => ({...item, media}));
+      return explanation[slide.number].map((item) => {
+        const actual = slide.detailMedia?.[item.view];
+        return {...item, media: actual || media, screenshot: Boolean(actual)};
+      });
     }
     return slide.media.map((media, i) => ({
       label: slide.number === 15 ? (i ? '단계 선택' : '로그인') : '전체',
@@ -113,14 +126,14 @@
       const spot = node('div','focus-ring');
       boxPosition(spot,{x,y,w,h});
       spot.setAttribute('aria-hidden','true');
-      const number = slide.number === 5 || slide.number === 17 ? step - 1 : step;
+      const number = slide.number === 17 ? step - 1 : step;
       spot.append(node('span','ring-number', String(number)));
       mediaBox.append(spot);
     }
     mediaArea.append(mediaBox);
-    const explanation = node('div','focus-explain');
+    const explanation = node('div', [4,5].includes(slide.number) ? 'focus-explain lesson-copy' : 'focus-explain');
     explanation.append(
-      node('span','focus-explain-kicker', slide.media.length ? '에이두 한글 실제 화면' : '수업 사례 자세히 보기'),
+      node('span','focus-explain-kicker', slide.media.length || item.screenshot ? '에이두 한글 실제 화면' : '수업 사례 자세히 보기'),
       node('h2','',item.title),
       node('p','',item.description),
       node('strong','', pad(slide.number) + ' / ' + pad(slides.length)),

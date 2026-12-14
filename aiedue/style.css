@@ -177,3 +177,6 @@ dialog::backdrop { background: #05110dd4; }
 @media (max-width: 570px) and (orientation: portrait) {
   .mobile-focus-description:not([hidden]) { display: none; }
 }
+
+.lesson-copy { word-break: keep-all; overflow-wrap: anywhere; }
+.lesson-copy h2 { text-wrap: balance; line-height: 1.26; }
