@@ -40,6 +40,7 @@
   };
 
   function detailsFor(slide) {
+    const sourcePage = slide.originalPage ?? slide.number;
     if (slide.number === 5 && slide.detailMedia?.length >= 2) {
       const [listen, practice, lessonList] = slide.detailMedia;
       const list = lessonList || slide.media[0];
@@ -50,21 +51,21 @@
         {label:'④ 복습', title:'같은 배움 다시 열기', description:'배움 2 오른쪽의 ‘복습하기’를 누릅니다. 혼자서 ㅏ와 ㅓ를 구분해 쓰는지 보고 다음 배움으로 넘어갈지 정합니다.',media:list,rect:[.811,.625,.139,.145]},
       ];
     }
-    if (slide.number === 17 || slide.number === 5) {
+    if (sourcePage === 17 || sourcePage === 5) {
       return writingSteps.map((item) => ({...item, media: slide.media[0]}));
     }
-    if (explanation[slide.number]) {
+    if (explanation[sourcePage]) {
       const media = {image: slide.image, aspect: 16 / 9, label: slide.alt};
-      return explanation[slide.number].map((item) => {
+      return explanation[sourcePage].map((item) => {
         const actual = slide.detailMedia?.[item.view];
         return {...item, media: actual || media, screenshot: Boolean(actual)};
       });
     }
     return slide.media.map((media, i) => ({
-      label: slide.number === 15 ? (i ? '단계 선택' : '로그인') : '전체',
+      label: sourcePage === 15 ? (i ? '단계 선택' : '로그인') : '전체',
       title: media.label,
       media,
-      description: mediaDescription[slide.number]?.[i] || '',
+      description: mediaDescription[sourcePage]?.[i] || '',
     }));
   }
   const slideDetails = slides.map(detailsFor);
@@ -142,7 +143,7 @@
       const spot = node('div','focus-ring');
       boxPosition(spot,{x,y,w,h});
       spot.setAttribute('aria-hidden','true');
-      const number = slide.number === 17 ? step - 1 : step;
+      const number = (slide.originalPage ?? slide.number) === 17 ? step - 1 : step;
       spot.append(node('span','ring-number', String(number)));
       mediaBox.append(spot);
     }
@@ -165,6 +166,10 @@
       const page = node('span','',pad(slide.number));
       page.setAttribute('aria-hidden','true');
       page.style.cssText = 'position:absolute;left:91%;top:93.65%;width:3.8%;height:4.1%;display:grid;place-items:center;background:#f8f9f3;color:#195b4c;font-size:1.56cqw;font-weight:700;z-index:1;pointer-events:none';
+      if (slide.title === 'AI는 학생의 배움을 돕는 도구입니다') {
+        page.style.background = '#132b25';
+        page.style.color = '#dfefa9';
+      }
       fragment.append(page);
     }
     for (const item of slide.caseVideos ?? []) {
