@@ -111,6 +111,27 @@
   slides.splice(slides.findIndex(s=>s.captureLesson===20),2,...lessons);
   const references=slides.findIndex(s=>s.section==='참고 자료');
   if(references>=0) slides.splice(references,1);
+  const sourceVideoSlide=slides.find(s=>s.caseVideos?.length===4);
+  const clips=sourceVideoSlide.caseVideos.slice(2).map((item,i)=>({
+    ...item, x:(86+908*i)/1920, y:320/1080, w:840/1920, h:472.5/1080,
+    src:'assets/classroom/write'+i+'.mp4',poster:'assets/classroom/write'+i+'.jpg'
+  }));
+  const videoTitle='국어 수업에서 학생이 직접 글자를 쓰는 모습';
+  const writingSvg='<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif"><rect width="1920" height="1080" fill="#f8f9f3"/>'+
+    txt(86,80,34,'Ⅱ. 설계 과정　·　국어 수업 영상',green)+txt(84,181,68,videoTitle)+
+    txt(86,278,43,'글자표를 보고 ‘거, 고, 구’ 쓰기',green)+txt(922,276,30,'14초',green,500,'end')+
+    txt(994,278,43,'그림을 보고 ‘야구’, ‘의사’ 완성하기',green)+txt(1830,276,30,'24초',green,500,'end')+
+    txt(86,866,36,'학생은 어느 획에서 잠시 멈추나요?',ink,500)+
+    txt(994,866,36,'빈칸에 어떤 자음이나 모음을 써넣나요?',ink,500)+
+    '<path d="M86 942H1834" stroke="#bccdc4" stroke-width="2"/>'+
+    txt(86,1012,40,'학생이 망설인 글자를 다시 써 보고, 다음 시간에 도움 없이 쓰는지 살펴봅니다.',green)+'</svg>';
+  slides.splice(12,0,{
+    section:'Ⅱ. 설계 과정',title:videoTitle,media:[],extraMedia:[],reportScenes:true,links:[],caseVideos:clips,
+    alt:videoTitle+'. 왼쪽은 글자표를 보고 쓰는 장면, 오른쪽은 그림을 보고 낱말을 완성하는 장면입니다.',
+    notes:'왼쪽 영상에서 학생이 글자표를 보며 터치펜으로 쓰는 모습을 봅니다. 오른쪽에서는 그림을 단서로 자음과 모음의 빈칸을 채웁니다. 두 영상은 서로 다른 과제입니다. 앞 장의 모음 오류는 수업 상황을 설명하기 위한 예시입니다.\n\n학생이 망설인 부분에서 영상을 멈추고 어떤 도움을 줄지 이야기해 봅니다. 획의 시작점을 짚어 줄지, 소리를 다시 들려줄지 정한 뒤 다음 시간에 도움을 줄여 봅니다.\n\n충청북도교육청 특수교육지원센터 AI 연수에 사용한 무음 수업 영상 두 편입니다.',
+    image:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(writingSvg)
+  });
+  sourceVideoSlide.caseVideos.splice(2,2,...clips.map((clip,i)=>({...sourceVideoSlide.caseVideos[i+2],src:clip.src,poster:clip.poster})));
   slides.forEach((s,i)=>{ s.number=i+1; });
   for(const jump of slides[1].jumps) {
     const target=slides.find(s=>s.title===jump.label);
