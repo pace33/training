@@ -51,7 +51,7 @@
         {label:'④ 복습', title:'같은 배움 다시 열기', description:'배움 2 오른쪽의 ‘복습하기’를 누릅니다. 혼자서 ㅏ와 ㅓ를 구분해 쓰는지 보고 다음 배움으로 넘어갈지 정합니다.',media:list,rect:[.811,.625,.139,.145]},
       ];
     }
-    if (slide.activities) return [];
+    if (slide.captureLesson) return slide.media.map(media=>({label:'화면 확대',title:media.label,media,description:media.description}));
     if (sourcePage === 17 || sourcePage === 5) {
       return writingSteps.map((item) => ({...item, media: slide.media[0]}));
     }
@@ -133,15 +133,6 @@
     return image;
   }
 
-  function lessonHit(parent,label,[x,y,w,h],run,highlight=false) {
-    const b=node('button','slide-link');
-    b.type='button'; b.title=label; b.setAttribute('aria-label',label);
-    b.style.cssText='padding:0;border:0;background:transparent;cursor:pointer;';
-    if(highlight)b.style.boxShadow='inset 0 0 0 0.28cqw #f59a23';
-    b.onmouseenter=()=>b.style.background='#1b67501a';
-    b.onmouseleave=()=>b.style.background='transparent';
-    boxPosition(b,{x,y,w,h}); b.onclick=run; parent.append(b);return b;
-  }
   function focusPanel(item, step, slide) {
     const section = node('section', 'focus-screen');
     const mediaArea = node('div', 'focus-image-area');
@@ -170,41 +161,16 @@
     return {section, mediaArea};
   }
 
-  function slidePanel(slide,answers=0) {
+  function slidePanel(slide) {
     const fragment = document.createDocumentFragment();
     fragment.append(picture(slide,'slide-image',slide.alt));
-    if (slide.activities) {
-      const picks=[answers%3,Math.floor(answers/3)%3];
-      slide.activities.forEach((item,i)=>{
-        const g=item.group, choice=1+i%2;
-        const btn=lessonHit(fragment,item.label,[item.x,item.y,item.w,item.h],()=>{
-          picks[g]=picks[g]===choice?0:choice;
-          sync.setState({step:picks[0]+3*picks[1]});
-        });
-        btn.style.borderRadius='1.1cqw';
-        const active=picks[g]===choice;
-        btn.setAttribute('aria-pressed',String(active));
-        if(!active)return;
-        const color=item.correct?'#146747':'#b04219';
-        btn.style.boxShadow='inset 0 0 0 .35cqw '+color;
-        const msg=node('span','',item.correct?(g?'맞아요! 구름의 받침은 ㅁ이에요.':'맞아요! 의자예요.'):(g?'‘구름’을 천천히 다시 읽어 보세요.':'첫 글자의 모음을 다시 살펴보세요.'));
-        msg.setAttribute('role','status');
-        msg.style.cssText='position:absolute;text-align:center;font-weight:700;font-size:1.75cqw;top:83.3%;width:44%;left:'+(g?51:5)+'%;color:'+color;
-        fragment.append(msg);
-        if(g){
-          const mark=node('span','',item.label);
-          mark.style.cssText='position:absolute;left:82.03%;top:56.57%;width:5.52%;height:6.94%;display:grid;place-items:center;line-height:1;font-size:4cqw;font-weight:700;color:'+color;
-          fragment.append(mark);
-        }
-      });
-    }
     if (slide.sectionCaption) {
       const caption = node('span','',slide.sectionCaption);
       caption.setAttribute('aria-hidden','true');
       caption.style.cssText = 'position:absolute;left:4.6%;top:4.4%;width:40%;height:6.2%;padding-left:.4%;display:flex;align-items:center;background:#fafbf5;color:#195b4c;font-size:1.75cqw;font-weight:700;pointer-events:none';
       fragment.append(caption);
     }
-    if (slide.originalPage) {
+    if (slide.originalPage || slide.captureLesson) {
       const page = node('span','',pad(slide.number));
       page.setAttribute('aria-hidden','true');
       page.style.cssText = 'position:absolute;left:91%;top:93.65%;width:3.8%;height:4.1%;display:grid;place-items:center;background:#f8f9f3;color:#195b4c;font-size:1.56cqw;font-weight:700;z-index:1;pointer-events:none';
@@ -300,7 +266,7 @@
     const details = slideDetails[state.slide];
     const step = state.step <= details.length ? state.step : 0;
     const detail = step ? details[step - 1] : null;
-    const frameKey = state.slide + '/' + (slide.activities ? state.step : step);
+    const frameKey = state.slide + '/' + step;
     if (lastFrameKey !== frameKey) {
       const priorFocus = document.activeElement?.closest('.focus-tools, .slide-media-hit');
       if (currentMediaArea) fitMedia.unobserve(currentMediaArea);
@@ -311,7 +277,7 @@
         currentMediaArea = mediaArea;
         fitMedia.observe(mediaArea);
       } else {
-        frame.replaceChildren(slidePanel(slide,state.step));
+        frame.replaceChildren(slidePanel(slide));
       }
       renderFocusTools(slide,details,step);
       if (priorFocus) focusTools.querySelector('[aria-pressed="true"], button')?.focus({preventScroll:true});
@@ -370,7 +336,7 @@
   function move(direction) {
     const {slide,step} = sync.state;
     const max = slideDetails[slide].length;
-    if (!slides[slide].activities && step && step <= max && (direction < 0 || step < max)) {
+    if (step && step <= max && (direction < 0 || step < max)) {
       sync.setState({step:step + direction});
       return;
     }
