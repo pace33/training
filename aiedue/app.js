@@ -40,9 +40,9 @@
   };
 
   function detailsFor(slide) {
-    if (slide.number === 5 && slide.detailMedia?.length === 2) {
-      const [listen, practice] = slide.detailMedia;
-      const list = slide.media[0];
+    if (slide.number === 5 && slide.detailMedia?.length >= 2) {
+      const [listen, practice, lessonList] = slide.detailMedia;
+      const list = lessonList || slide.media[0];
       return [
         {label:'① 배움 선택', title:'배움 2 고르기', description:'『찬찬한글』의 배움 순서를 따른 목록입니다. ㅏ와 ㅓ의 짧은 획을 헷갈리면 1단원에서 ‘배움 2’를 고릅니다.',media:list,rect:[.049,.609,.914,.182]},
         {label:'② 듣기', title:'듣고 고르기', description:'‘소리 듣기’를 누르고 알맞은 글자를 고릅니다. ㅏ와 ㅓ를 소리로 구별하는지 살펴봅니다.',media:listen},
@@ -211,7 +211,7 @@
         const enlarge = node('button','slide-link slide-media-hit');
         enlarge.type = 'button';
         enlarge.dataset.action = 'detail';
-        enlarge.dataset.step = String(i + 1);
+        enlarge.dataset.step = String(slide.number === 5 && slide.detailMedia?.length >= 3 ? 3 : i + 1);
         enlarge.setAttribute('aria-label',media.label + ' 확대');
         enlarge.title = '실제 화면 확대';
         boxPosition(enlarge,media);
