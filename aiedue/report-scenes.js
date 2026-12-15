@@ -460,7 +460,7 @@
   slides.splice(slides.findIndex(s=>s.title==='학습 기록으로 다음 수업 준비하기'),0,recordKorean,recordWriting);
   const cycle=aiPage(22);
   const cycleStages=[
-    ['맞춤','학생 수준에 맞춰','한글을 연습합니다.','‘나’와 ‘무’를 읽어요.',blue,'#e6eff5'],
+    ['맞춤','한글 해득 수준에 맞춰','자음과 모음을 합칩니다.','ㄴ+ㅏ → 나   ㅁ+ㅜ → 무',blue,'#e6eff5'],
     ['이음','배운 낱말을','교과 수업에서 씁니다.','나무의 잎을 찾아요.',brown,'#f9efd9'],
     ['자람','기록을 살펴보고','어려운 글자를 복습합니다.','‘무’를 다시 써 봐요.',green,'#e2efe8']
   ];
@@ -472,13 +472,13 @@
       '<circle cx="'+(x+82)+'" cy="458" r="43" fill="'+col+'"/>'+centered(x+82,474,46,String(i+1),'white')+
       txt(x+156,483,68,label,col,800)+txt(x+36,587,38,one,ink,500)+txt(x+36,646,38,two,ink,500)+
       '<path d="M'+(x+36)+' 694h452" stroke="'+col+'" stroke-opacity=".35" stroke-width="2"/>'+
-      txt(x+36,776,40,example,col,700);
+      (i===0?centered(x+135,776,37,'ㄴ+ㅏ → 나',col)+centered(x+389,776,37,'ㅁ+ㅜ → 무',col):txt(x+36,776,40,example,col,700));
     if(i<2)cycleBody+='<path d="M'+(x+543)+' 598h46m-19-20 20 20-20 20" fill="none" stroke="#618379" stroke-width="6"/>';
   });
   cycleBody+='<path d="M1566 854v80H350v-80m-16 19 16-19 16 19" fill="none" stroke="#487e70" stroke-width="5"/>'+
     '<rect x="555" y="882" width="810" height="95" fill="#f8f9f3"/>'+centered(960,947,40,'기록을 보고 연습할 글자 정하기',green);
-  Object.assign(cycle,{sectionCaption:'',image:wrap(cycleBody),reportScenes:true,alt:'1 맞춤, 2 이음, 3 자람. '+cycleStages.map(s=>s[3]).join(' '),
-    notes:'1 맞춤에서는 학생이 ‘나’와 ‘무’를 읽습니다. 2 이음에서는 과학 시간에 나무의 잎을 찾습니다. 3 자람에서는 쓰기 기록을 보고 어려웠던 글자를 다시 써 봅니다. 이 결과를 바탕으로 연습할 글자를 조정합니다.'});
+  Object.assign(cycle,{sectionCaption:'',image:wrap(cycleBody),reportScenes:true,alt:cycleStages.map(([label,a,b,ex],i)=>(i+1)+' '+label+'. '+a+' '+b+' '+ex).join(' '),
+    notes:'1 맞춤에서는 학생의 한글 해득 수준에 맞춰 자음과 모음을 합쳐 읽습니다. ‘ㄴ’과 ‘ㅏ’를 합쳐 ‘나’, ‘ㅁ’과 ‘ㅜ’를 합쳐 ‘무’를 읽고, 두 글자를 이어 ‘나무’를 읽습니다. 2 이음에서는 과학 시간에 나무의 잎을 찾습니다. 3 자람에서는 쓰기 기록을 보고 어려웠던 글자를 다시 써 봅니다. 이 결과를 바탕으로 연습할 글자를 조정합니다.'});
 
 
   slides.forEach((s,i)=>{ s.number=i+1; });
