@@ -173,7 +173,7 @@
     mediaArea.append(mediaBox);
     const explanation = node('div', [4,5].includes(slide.originalPage ?? slide.number) ? 'focus-explain lesson-copy' : 'focus-explain');
     explanation.append(
-      node('span','focus-explain-kicker', slide.media.length || item.screenshot ? '에이두 한글 실제 화면' : '수업 사례 자세히 보기'),
+      node('span','focus-explain-kicker', item.media.kicker || (slide.media.length || item.screenshot ? '에이두 한글 실제 화면' : '수업 사례 자세히 보기')),
       node('h2','',item.title),
       node('p','',item.description),
       node('strong','', pad(slide.number) + ' / ' + pad(slides.length)),
