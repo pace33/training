@@ -155,12 +155,97 @@
     return item.cleanFooter ? pageWithoutCaption(image,item,className) : image;
   }
 
+  // Scale the Korean app's combine cards to the slide and its enlarged activity.
+  const combineStyles = document.createElement('style');
+  combineStyles.textContent = `
+    .lesson-combine{position:absolute;inset:0;z-index:3;container-type:inline-size;background:white;color:#195b4c;overflow:hidden;font-family:"Malgun Gothic",sans-serif}
+    .lesson-combine .cap{height:7.6cqw;display:flex;align-items:center;justify-content:space-between;padding:0 3cqw;font-size:2.6cqw;font-weight:700}
+    .lesson-combine .cap button{border:0;background:transparent;cursor:pointer;color:#276758;font-size:2.5cqw}
+    .lesson-combine .combine-card{display:block;width:95%;margin:0 auto 1.4cqw;padding:1.8cqw 0 0;height:28.4cqw;border:.23cqw solid #86dfb0;border-radius:2.8cqw;background:linear-gradient(135deg,#f0fdf4,#f0f9ff);cursor:pointer}
+    .lesson-combine .combine-card:hover{border-color:#2a9578}
+    .lesson-combine .combine-row{display:flex;align-items:center;justify-content:center;gap:2.4cqw}
+    .lesson-combine .combine-box{width:18.4cqw;height:18.4cqw;font-size:10.2cqw;line-height:1;font-weight:900;display:grid;place-items:center;border:.24cqw solid #93c5fd;border-radius:3cqw;position:relative;background:#dbeafe;color:#1e40af;z-index:1}
+    .lesson-combine .combine-op{font-size:6cqw;color:#94a3b8;line-height:1;font-weight:bold}
+    .lesson-combine :is(.combine-right,.combine-dot-right,.combine-dot-left){background:rgba(252,231,243,.62);color:#9d174d;border-color:#f9a8d4;z-index:5}
+    .lesson-combine .combine-result{background:#ccfbf1;color:#0d9488;border-color:#5eead4}
+    .lesson-combine .combine-replay{display:block;line-height:7.3cqw;font-size:2.65cqw;color:#3b6574;font-weight:600}
+    .lesson-combine .playing .combine-box{animation-duration:4.7s;animation-timing-function:ease-in-out;animation-fill-mode:backwards}
+    .lesson-combine .playing .combine-left{animation-name:combineLeft}
+    .lesson-combine .playing .combine-right{animation-name:combineRight}
+    .lesson-combine .playing .combine-dot-right{animation-name:dotToRightOfVertical}
+    .lesson-combine .playing .combine-dot-left{animation-name:dotToLeftOfVertical}
+    .lesson-combine .playing .combine-result{animation-name:resultPop}
+    .lesson-combine .playing .combine-op:first-of-type{opacity:0}
+    @keyframes combineLeft  { 0%,28%{transform:translateX(0);opacity:1} 68%,100%{transform:translateX(54.667%);opacity:1} }
+@keyframes combineRight { 0%,28%{transform:translateX(0);opacity:1} 68%,100%{transform:translateX(-54.667%);opacity:1} }
+@keyframes resultPop    { 0%,56%{transform:scale(.72);opacity:0} 70%{transform:scale(1.12);opacity:1} 84%,100%{transform:scale(1);opacity:1} }
+@keyframes dotToRightOfVertical { 0%,28%{transform:translate(0,0);opacity:1} 68%,100%{transform:translate(-96%,0);opacity:1} }
+@keyframes dotToLeftOfVertical { 0%,28%{transform:translate(0,0);opacity:1} 68%,100%{transform:translate(96%,0);opacity:1} }
+  `;
+  document.head.append(combineStyles);
+  let spoken = false;
+  let soundTimers = [];
+  function stopComboSound(){
+    soundTimers.forEach(clearTimeout);
+    soundTimers = [];
+    if (spoken) window.speechSynthesis?.cancel();
+    spoken = false;
+  }
+  function combinationPanel(slide,full){
+    const panel=node('div','lesson-combine');
+    if(!full) {
+      panel.style.inset='auto';
+      boxPosition(panel,slide.media[0]);
+    }
+    const caption=node('div','cap','📖 이해하기');
+    if(!full && !isPresenter){
+      const expand=makeButton('화면 확대 ↗','detail','expand-combo');
+      expand.dataset.step='1';
+      caption.append(expand);
+    }
+    panel.append(caption);
+    const sounds={'ㅣ':'이','ㆍ':'어','ㅏ':'아','ㅓ':'어','ㄱ':'그','ㅋ':'크'};
+    const canSpeak=Boolean(window.speechSynthesis && window.SpeechSynthesisUtterance);
+    for(const [left,right,result] of slide.combinations){
+      const card=node('button','combine-card');
+      card.type='button';
+      card.setAttribute('aria-label',left+' 더하기 '+right+' 합치기 · '+result);
+      const row=node('span','combine-row');
+      const a=left==='ㆍ'?'dot-left':right==='ㆍ'?'vowel-base':'left';
+      const b=right==='ㆍ'?'dot-right':left==='ㆍ'?'vowel-base':'right';
+      row.append(node('span','combine-box combine-'+a,left),node('span','combine-op','+'),
+        node('span','combine-box combine-'+b,right),node('span','combine-op','→'),node('span','combine-box combine-result',result));
+      card.append(row,node('span','combine-replay',canSpeak?'▶ 합쳐 보기  ·  소리 듣기':'▶ 합쳐 보기'));
+      card.addEventListener('click',()=>{
+        stopComboSound();
+        panel.querySelectorAll('.playing').forEach(el=>el.classList.remove('playing'));
+        void card.offsetWidth;
+        card.classList.add('playing');
+        if(!canSpeak) return;
+        function say(s) {
+          if(!card.isConnected) return;
+          const u=new SpeechSynthesisUtterance(sounds[s]||s);
+          u.lang='ko-KR';u.rate=.88;
+          const voice=window.speechSynthesis.getVoices().find(v=>v.lang.startsWith('ko'));
+          if(voice) u.voice=voice;
+          spoken=true;
+          window.speechSynthesis.speak(u);
+        }
+        say(left);
+        soundTimers=[setTimeout(()=>say(right),1100),setTimeout(()=>say(result),2500)];
+      });
+      if(!isPresenter && !matchMedia('(prefers-reduced-motion: reduce)').matches) card.classList.add('playing');
+      panel.append(card);
+    }
+    return panel;
+  }
+
   function focusPanel(item, step, slide) {
     const section = node('section', 'focus-screen');
     const mediaArea = node('div', 'focus-image-area');
     const mediaBox = node('div', 'focus-media-box');
     mediaBox.dataset.aspect = item.media.aspect;
-    mediaBox.append(picture(item.media, 'focus-image', item.media.label));
+    mediaBox.append(slide.combinations ? combinationPanel(slide,true) : picture(item.media, 'focus-image', item.media.label));
     if (item.rect) {
       const [x,y,w,h] = item.rect;
       const spot = node('div','focus-ring');
@@ -202,6 +287,7 @@
   function slidePanel(slide) {
     const fragment = document.createDocumentFragment();
     fragment.append(picture(slide,'slide-image',slide.alt));
+    if (slide.combinations) fragment.append(combinationPanel(slide,false));
     if (slide.sectionCaption) {
       const caption = node('span','',slide.sectionCaption);
       caption.setAttribute('aria-hidden','true');
@@ -286,6 +372,7 @@
         fragment.append(demo);
       }
       for (const [i, media] of slide.media.entries()) {
+        if (slide.combinations) continue;
         const enlarge = node('button','slide-link slide-media-hit');
         enlarge.type = 'button';
         enlarge.dataset.action = 'detail';
@@ -333,6 +420,7 @@
     const detail = step ? details[step - 1] : null;
     const frameKey = state.slide + '/' + step;
     if (lastFrameKey !== frameKey) {
+      stopComboSound();
       frame.querySelectorAll('video').forEach(video => video.pause());
       const priorFocus = document.activeElement?.closest('.focus-tools, .slide-media-hit');
       if (currentMediaArea) fitMedia.unobserve(currentMediaArea);
