@@ -183,6 +183,22 @@
     return {section, mediaArea};
   }
 
+
+  // Load each sound-enabled MP4 only on the classroom slide and reuse it on return.
+  const lessonClips = new Map();
+  function loadLessonClip(path) {
+    if (!lessonClips.has(path)) {
+      const pending = fetch(path).then(async response => {
+        if (!response.ok) throw new Error('Video ' + response.status);
+        const binary = atob(await response.text());
+        const bytes = new Uint8Array(binary.length);
+        for (let i=0;i<bytes.length;i++) bytes[i] = binary.charCodeAt(i);
+        return URL.createObjectURL(new Blob([bytes], {type:'video/mp4'}));
+      }).catch(err => { lessonClips.delete(path); throw err; });
+      lessonClips.set(path,pending);
+    }
+    return lessonClips.get(path);
+  }
   function slidePanel(slide) {
     const fragment = document.createDocumentFragment();
     fragment.append(picture(slide,'slide-image',slide.alt));
@@ -211,12 +227,29 @@
         video.src = item.poster;
         video.alt = item.title;
       } else {
-        video.src = item.src;
+        if (item.soundClip) {
+          const connect = () => {
+            video.setAttribute('aria-busy','true');
+            loadLessonClip(item.soundClip).then(url => {
+              video.src = url;
+              video.removeAttribute('aria-busy');
+            }).catch(() => {
+              const retry = document.createElement('button');
+              retry.type = 'button';
+              retry.textContent = '영상 다시 불러오기';
+              retry.style.cssText = 'position:absolute;z-index:2;background:#132e28;color:white;font-size:1.7cqw;border:0;cursor:pointer';
+              boxPosition(retry,item);
+              retry.onclick = () => { retry.remove(); connect(); };
+              video.after(retry);
+            });
+          };
+          connect();
+        } else video.src = item.src;
         video.poster = item.poster;
         video.controls = true;
         video.playsInline = true;
-        video.preload = 'none';
-        video.muted = true;
+        video.preload = item.soundClip ? 'metadata' : 'none';
+        video.muted = false;
         video.setAttribute('aria-label',item.title);
         video.addEventListener('play',() => {
           frame.querySelectorAll('video').forEach(other => { if (other !== video) other.pause(); });
@@ -242,6 +275,15 @@
         anchor.title = link.label;
         boxPosition(anchor,link);
         fragment.append(anchor);
+      }
+      if (slide.meaningDemo) {
+        const demo = makeButton('', 'detail', 'slide-link slide-media-hit');
+        demo.dataset.step = '1';
+        demo.title = '단어의 뜻 · 생태계 단어 카드 열기';
+        demo.setAttribute('aria-label', demo.title);
+        demo.style.borderRadius = '1.65cqw';
+        boxPosition(demo,slide.meaningDemo);
+        fragment.append(demo);
       }
       for (const [i, media] of slide.media.entries()) {
         const enlarge = node('button','slide-link slide-media-hit');
@@ -291,6 +333,7 @@
     const detail = step ? details[step - 1] : null;
     const frameKey = state.slide + '/' + step;
     if (lastFrameKey !== frameKey) {
+      frame.querySelectorAll('video').forEach(video => video.pause());
       const priorFocus = document.activeElement?.closest('.focus-tools, .slide-media-hit');
       if (currentMediaArea) fitMedia.unobserve(currentMediaArea);
       currentMediaArea = null;
