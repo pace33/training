@@ -114,6 +114,23 @@
     ]) element.style[part] = 100 * value + '%';
   }
 
+  // Keep the lesson content and replace the printed footer in all presentation views.
+  function pageWithoutCaption(image, item, className) {
+    const paper = node('div',className);
+    const dark = item.cleanFooter === 'dark';
+    paper.style.cssText = 'width:100%;aspect-ratio:16/9;overflow:hidden;container-type:inline-size;position:' +
+      (className === 'slide-image' ? 'absolute' : 'relative') + ';background:' + (dark ? '#142c26' : '#fcfcf7');
+    image.className = '';
+    image.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;clip-path:inset(0 0 7.4% 0)';
+    if (!className) image.loading = 'lazy';
+    const number = node('div','',pad(item.number));
+    number.setAttribute('aria-hidden','true');
+    number.style.cssText = 'position:absolute;right:5%;bottom:2.9%;line-height:1;font-size:1.56cqw;font-weight:700;pointer-events:none;color:' +
+      (dark ? '#dfefa9' : '#195b4c');
+    paper.append(image,number);
+    return paper;
+  }
+
   function picture(item, className, alt) {
     const image = node('img', className);
     image.alt = alt;
@@ -135,7 +152,7 @@
     });
     image.src = isAsset ? new URL(source, document.baseURI).href : source;
     image.draggable = false;
-    return image;
+    return item.cleanFooter ? pageWithoutCaption(image,item,className) : image;
   }
 
   function focusPanel(item, step, slide) {
@@ -175,7 +192,7 @@
       caption.style.cssText = 'position:absolute;left:4.6%;top:4.4%;width:40%;height:6.2%;padding-left:.4%;display:flex;align-items:center;background:#fafbf5;color:#195b4c;font-size:1.75cqw;font-weight:700;pointer-events:none';
       fragment.append(caption);
     }
-    if (slide.originalPage || slide.captureLesson || slide.reportScenes) {
+    if (!slide.cleanFooter && (slide.originalPage || slide.captureLesson || slide.reportScenes)) {
       const page = node('span','',pad(slide.number));
       page.setAttribute('aria-hidden','true');
       page.style.cssText = 'position:absolute;left:91%;top:93.65%;width:3.8%;height:4.1%;display:grid;place-items:center;background:#f8f9f3;color:#195b4c;font-size:1.56cqw;font-weight:700;z-index:1;pointer-events:none';
