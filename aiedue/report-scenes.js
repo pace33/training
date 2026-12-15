@@ -79,7 +79,6 @@
     body+=list(cue,910,38,56,ink,700);
     if(!menu)body+=txt(1320,110,33,area,color,700,'middle');
     body+=placeImage(media,1320,menu?535:553,1105,783);
-    if(!menu)body+=txt(1320,1012,28,'한글 해득 활동　'+String(id-400).padStart(2,'0')+' / 10',color,600,'middle');
     return {section,title,notes:area+'　'+lesson+'\n\n'+media.description+(extraMedia.length?'\n\n확대 메뉴에서 '+extraMedia[0].tab+' 활동도 보여 줄 수 있습니다.':''),
       alt:lesson+' '+title+' '+media.description,links:[],reportScenes:true,media:[media],extraMedia,
       image:uri(body),folio:menu?'#f4ecdc':'#e7f1eb'};
@@ -186,6 +185,19 @@
   });
   sourceVideoSlide.caseVideos.splice(2,2,...clips.map((clip,i)=>({...sourceVideoSlide.caseVideos[i+2],src:clip.src,poster:clip.poster})));
   slides.forEach((s,i)=>{ s.number=i+1; });
+  for (const slide of slides) {
+    if (slide.number === 1 || slide.originalPage === 28) {
+      slide.cleanFooter = 'dark';
+    } else if (slide.image.startsWith('assets/slide-') || [3,4,5,6,23].includes(slide.originalPage)) {
+      slide.cleanFooter = 'light';
+    }
+    if (slide.caseVideos?.length === 4) {
+      const svg = decodeURIComponent(slide.image.slice(slide.image.indexOf(',') + 1));
+      slide.image = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+        svg.replace(/<text [^>]*>비식별 공개본[^<]*<\/text>/, '')
+      );
+    }
+  }
   for(const jump of slides[1].jumps) {
     const target=slides.find(s=>s.title===jump.label);
     if(target) jump.target=target.number;
