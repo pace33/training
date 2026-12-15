@@ -1,6 +1,12 @@
 // Original screenshots and classroom photographs from the author's report, pp. 4, 5 and 8.
 (() => {
   const slides = window.AIEDUE_DECK.slides;
+  const vowelExample = slides.find(s => s.originalPage === 5);
+  if (vowelExample) {
+    const message = '<rect x="1021" y="574" width="783" height="100" fill="#edf3f8"/><text font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif" font-size="35" fill="#142c26"><tspan x="1029" y="614">한글 해득 순서를 참고할 만한 자료가 없으면</tspan><tspan x="1029" y="660">어디서 시작할지 정하기 어렵습니다.</tspan></text>';
+    vowelExample.image = vowelExample.image.replace(encodeURIComponent('</svg>'),encodeURIComponent(message + '</svg>'));
+    vowelExample.alt += ' 교사의 고민. 한글 해득 순서를 참고할 만한 자료가 없으면 어디서 시작할지 정하기 어렵습니다.';
+  }
   const startingPoints = slides.find(s => s.originalPage === 3);
   if (startingPoints) {
     const label = '쓰기 준비 단계';
