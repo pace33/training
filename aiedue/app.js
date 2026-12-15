@@ -52,7 +52,7 @@
       ];
     }
     if (slide.reportScenes) {
-      return [...slide.media, ...slide.extraMedia].map(media => ({
+      return [...slide.media, ...(slide.extraMedia ?? [])].map(media => ({
         label: media.tab, title: media.label, media, description: media.description
       }));
     }
