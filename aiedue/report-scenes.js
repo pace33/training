@@ -459,9 +459,10 @@
     '‘오늘의 복습’에서 ‘오답 다시 쓰기’를 누르고 어려웠던 낱말을 다시 씁니다.');
   slides.splice(slides.findIndex(s=>s.title==='학습 기록으로 다음 수업 준비하기'),0,recordKorean,recordWriting);
   const cycle=aiPage(22);
+  const cycleTools=['2단계 한글 해득','3단계 교과 맞춤쓰기','학습 기록과 복습'];
   const cycleStages=[
-    ['맞춤','한글 해득 수준에 맞춰','자음과 모음을 합칩니다.','ㄴ+ㅏ → 나   ㅁ+ㅜ → 무',blue,'#e6eff5'],
-    ['이음','배운 낱말을','교과 수업에서 씁니다.','나무의 잎을 찾아요.',brown,'#f9efd9'],
+    ['맞춤','학생 수준에 맞춰','자음과 모음을 합칩니다.','ㄴ+ㅏ → 나   ㅁ+ㅜ → 무',blue,'#e6eff5'],
+    ['이음','교과서에서 고른 낱말을','읽고 쓰며 뜻을 익힙니다.','‘나무’를 듣고 써 봐요.',brown,'#f9efd9'],
     ['자람','기록을 살펴보고','어려운 글자를 복습합니다.','‘무’를 다시 써 봐요.',green,'#e2efe8']
   ];
   let cycleBody=txt(86,84,34,'Ⅳ. 수업 적용 사례 및 실습',green)+txt(82,197,70,cycle.title,ink,800)+
@@ -469,16 +470,17 @@
   cycleStages.forEach(([label,one,two,example,col,bg],i)=>{
     const x=88+i*608;
     cycleBody+='<rect x="'+x+'" y="365" width="524" height="467" fill="'+bg+'"/>'+
-      '<circle cx="'+(x+82)+'" cy="458" r="43" fill="'+col+'"/>'+centered(x+82,474,46,String(i+1),'white')+
-      txt(x+156,483,68,label,col,800)+txt(x+36,587,38,one,ink,500)+txt(x+36,646,38,two,ink,500)+
+      '<circle cx="'+(x+82)+'" cy="454" r="43" fill="'+col+'"/>'+centered(x+82,474,46,String(i+1),'white')+
+      txt(x+156,478,62,label,col,800)+txt(x+36,556,41,cycleTools[i],ink,800)+
+      txt(x+36,618,37,one,ink,500)+txt(x+36,670,37,two,ink,500)+
       '<path d="M'+(x+36)+' 694h452" stroke="'+col+'" stroke-opacity=".35" stroke-width="2"/>'+
       (i===0?centered(x+135,776,37,'ㄴ+ㅏ → 나',col)+centered(x+389,776,37,'ㅁ+ㅜ → 무',col):txt(x+36,776,40,example,col,700));
     if(i<2)cycleBody+='<path d="M'+(x+543)+' 598h46m-19-20 20 20-20 20" fill="none" stroke="#618379" stroke-width="6"/>';
   });
   cycleBody+='<path d="M1566 854v80H350v-80m-16 19 16-19 16 19" fill="none" stroke="#487e70" stroke-width="5"/>'+
     '<rect x="555" y="882" width="810" height="95" fill="#f8f9f3"/>'+centered(960,947,40,'기록을 보고 연습할 글자 정하기',green);
-  Object.assign(cycle,{sectionCaption:'',image:wrap(cycleBody),reportScenes:true,alt:cycleStages.map(([label,a,b,ex],i)=>(i+1)+' '+label+'. '+a+' '+b+' '+ex).join(' '),
-    notes:'1 맞춤에서는 학생의 한글 해득 수준에 맞춰 자음과 모음을 합쳐 읽습니다. ‘ㄴ’과 ‘ㅏ’를 합쳐 ‘나’, ‘ㅁ’과 ‘ㅜ’를 합쳐 ‘무’를 읽고, 두 글자를 이어 ‘나무’를 읽습니다. 2 이음에서는 과학 시간에 나무의 잎을 찾습니다. 3 자람에서는 쓰기 기록을 보고 어려웠던 글자를 다시 써 봅니다. 이 결과를 바탕으로 연습할 글자를 조정합니다.'});
+  Object.assign(cycle,{sectionCaption:'',image:wrap(cycleBody),reportScenes:true,alt:cycleStages.map(([label,a,b,ex],i)=>(i+1)+' '+label+'. '+cycleTools[i]+'. '+a+' '+b+' '+ex).join(' '),
+    notes:'1 맞춤에서는 학생의 한글 해득 수준에 맞춰 자음과 모음을 합쳐 읽습니다. ‘ㄴ’과 ‘ㅏ’를 합쳐 ‘나’, ‘ㅁ’과 ‘ㅜ’를 합쳐 ‘무’를 읽고, 두 글자를 이어 ‘나무’를 읽습니다. 2 이음에서는 3단계 교과 맞춤쓰기를 활용합니다. 교사는 과학 교과서나 활동지를 촬영해 학생 수준에 맞는 낱말을 골라 단어 은행에 저장합니다. 학생은 ‘나무’를 듣고 읽은 뒤 직접 써 봅니다. ‘단어의 뜻’을 눌러 그림과 쉬운 설명을 확인합니다. 3 자람에서는 쓰기 기록을 보고 어려웠던 글자를 다시 써 봅니다. 이 결과를 바탕으로 연습할 글자를 조정합니다.'});
 
 
   // Carry the same decoding example into the ecosystem lesson.
@@ -486,31 +488,32 @@
   const scienceTitle='‘나무’를 읽고 생태계의 구성 요소 분류하기';
   let scienceBody=txt(86,84,34,'Ⅳ. 수업 적용 사례 및 실습',green)+
     txt(82,198,70,scienceTitle,ink,800)+
-    txt(86,284,42,'과학 교과서에서 고른 낱말로 한글을 익히고, 생물과 비생물을 구분합니다.','#435d55',500);
+    txt(86,284,37,'교사는 과학 교과서를 촬영해 ‘생태계’, ‘생물 요소’, ‘비생물 요소’를 단어 은행에 저장합니다.','#435d55',500);
   const scienceSteps=[
-    ['한글 해득','자음과 모음을 합쳐','두 글자를 읽어요.'],
-    ['과학 낱말 이해하기','나무와 물 중에서','생물은 무엇인가요?'],
-    ['분류하고 복습하기','생물과 비생물로 나누고','어려운 글자를 찾아요.']
+    ['2단계 한글 해득','자음과 모음을 합쳐','‘나무’를 읽어요.'],
+    ['3단계 교과 맞춤쓰기','‘생태계’를 읽고 쓴 뒤','‘단어의 뜻’을 눌러요.'],
+    ['학습 기록과 복습','분류할 때 어려웠던 낱말을','다시 읽고 써요.']
   ];
   scienceSteps.forEach(([heading,line1,line2],i)=>{
     const [name,,,,color,bg]=cycleStages[i],x=88+608*i;
     scienceBody+='<rect x="'+x+'" y="348" width="524" height="513" fill="'+bg+'"/>'+
       '<circle cx="'+(x+76)+'" cy="430" r="39" fill="'+color+'"/>'+
       centered(x+76,445,43,String(i+1),'white')+txt(x+141,450,56,name,color,800)+
-      txt(x+36,544,46,heading,ink,800)+txt(x+36,617,38,line1,ink,500)+txt(x+36,673,38,line2,ink,500)+
+      txt(x+36,544,41,heading,ink,800)+txt(x+36,617,38,line1,ink,500)+txt(x+36,673,38,line2,ink,500)+
       '<path d="M'+(x+36)+' 714h452" stroke="'+color+'" stroke-opacity=".35" stroke-width="2"/>';
     if(i<2) scienceBody+='<path d="M'+(x+543)+' 604h46m-19-20 20 20-20 20" fill="none" stroke="#618379" stroke-width="6"/>';
   });
   scienceBody+=centered(226,772,38,'ㄴ+ㅏ → 나',blue)+centered(475,772,38,'ㅁ+ㅜ → 무',blue)+
     centered(350,835,44,'나 + 무 → 나무',blue,800)+
-    centered(958,805,43,'나무는 생물이에요.',brown)+
+    txt(732,771,38,'4단계 문해력',brown)+
+    txt(732,830,36,'지문을 읽고 문제를 풀어요.',ink,500)+
     txt(1340,771,37,'생물',green)+txt(1488,771,37,'나무 · 곤충',ink,500)+
     txt(1340,830,37,'비생물',green)+txt(1488,830,37,'물 · 햇빛 · 공기',ink,500)+
     '<path d="M89 919V995" stroke="#195b4c" stroke-width="8"/>'+
-    txt(120,972,43,'‘무’에서 망설였다면 ‘ㅁ’과 ‘ㅜ’를 합쳐 ‘무’를 다시 읽고 씁니다.',green);
+    txt(120,972,43,'‘비생물 요소’가 낯설면 국어 시간에 뜻을 확인하고 다시 읽고 씁니다.',green);
   Object.assign(scienceLesson,{sectionCaption:'',title:scienceTitle,image:wrap(scienceBody),reportScenes:true,extraMedia:[],
-    alt:'1 맞춤. 한글 해득 수준에 맞춰 ㄴ과 ㅏ, ㅁ과 ㅜ를 합쳐 나무를 읽습니다. 2 이음. 나무와 물 중 생물을 고릅니다. 3 자람. 나무와 곤충은 생물로, 물과 햇빛과 공기는 비생물로 분류하고 어려웠던 글자를 다시 읽고 씁니다.',
-    notes:'연구보고서 본문 8쪽의 생태계 수업을 바탕으로 구성한 연수용 예시입니다. 보고서에서는 교과서와 활동지에서 생태계, 생물 요소, 비생물 요소를 골라 단어 은행에 저장한 뒤 수준별 지문과 문제를 활용해 분류 활동으로 연결했습니다.\n\n① 맞춤에서는 한글 해득 수준에 따라 ‘ㄴ’과 ‘ㅏ’를 합쳐 ‘나’, ‘ㅁ’과 ‘ㅜ’를 합쳐 ‘무’를 읽고, 두 글자를 이어 ‘나무’를 읽습니다. ② 이음에서는 과학 교과서에서 나무의 잎을 찾고 나무와 물 중 생물을 고릅니다. ③ 자람에서는 생물과 비생물을 분류하고, 읽거나 쓸 때 어려웠던 글자를 다시 연습합니다. ‘무’에서 망설이는 장면은 지도 방법을 설명하기 위한 예시입니다.'});
+    alt:'1 맞춤. 한글 해득 수준에 맞춰 ㄴ과 ㅏ, ㅁ과 ㅜ를 합쳐 나무를 읽습니다. 2 이음. 3단계 교과 맞춤쓰기에서 생태계를 읽고 쓴 뒤 그림과 뜻을 확인합니다. 4단계 문해력에서 저장한 핵심어가 담긴 지문을 읽고 문제를 풉니다. 3 자람. 나무와 곤충은 생물로, 물과 햇빛과 공기는 비생물로 분류하고 어려웠던 글자를 다시 읽고 씁니다.',
+    notes:'연구보고서 본문 8쪽의 생태계 수업을 바탕으로 구성한 연수용 예시입니다. 보고서에서는 교과서와 활동지에서 생태계, 생물 요소, 비생물 요소를 골라 단어 은행에 저장한 뒤 수준별 지문과 문제를 활용해 분류 활동으로 연결했습니다.\n\n① 맞춤에서는 한글 해득 수준에 따라 ‘ㄴ’과 ‘ㅏ’를 합쳐 ‘나’, ‘ㅁ’과 ‘ㅜ’를 합쳐 ‘무’를 읽고, 두 글자를 이어 ‘나무’를 읽습니다. ② 이음에서는 3단계 교과 맞춤쓰기에서 ‘생태계’를 듣고 읽은 뒤 직접 씁니다. ‘단어의 뜻’을 눌러 그림과 쉬운 뜻풀이를 확인합니다. 4단계 문해력에서는 단어 은행에 저장한 핵심어가 담긴 지문을 읽고 객관식과 단답형 문제를 풉니다. 이어 과학 수업에서 나무와 곤충, 물과 햇빛, 공기를 생물 요소와 비생물 요소로 분류합니다. ③ 자람에서는 분류하면서 어려워한 낱말을 국어 시간에 다시 읽고 씁니다. ‘나무’의 자모 결합과 ‘비생물 요소’ 복습은 연수용 예시입니다.'});
 
   slides.forEach((s,i)=>{ s.number=i+1; });
   for (const slide of slides) {
