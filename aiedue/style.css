@@ -67,9 +67,8 @@ button.brand:hover .brand-mark { box-shadow: 0 0 0 2px var(--accent); }
 .fullscreen-view .audience > .app-header,
 .fullscreen-view .audience-footer :is(.progress-track, .section-name, .focus-tools, .mobile-focus-description) { display: none; }
 .fullscreen-view .audience-footer { background: #000; padding-bottom: env(safe-area-inset-bottom); }
-.fullscreen-view .toolbar { display: flex; justify-content: center; gap: 12px; padding: 4px 0; min-height: 0; }
+.fullscreen-view .toolbar { display: flex; justify-content: flex-start; gap: 10px; padding: 4px max(12px,env(safe-area-inset-left)); min-height: 0; }
 .fullscreen-view .toolbar :is(.controls,.slide-meta) { display: contents; }
-.fullscreen-view .toolbar [data-action="previous"] { order: -1; }
 .fullscreen-view .toolbar .nav-button { width: 64px; min-height: 40px; padding: 0; font-size: 24px; line-height: 1; }
 .fullscreen-view .toolbar .page-counter { min-width: 82px; min-height: 40px; background: transparent; border-color: transparent; color: #e1eee6; }
 .fullscreen-view .toolbar .page-counter:hover { background: #21352e; }
@@ -83,7 +82,7 @@ button.brand:hover .brand-mark { box-shadow: 0 0 0 2px var(--accent); }
 .audience-footer { background: #10211b; }
 .progress-track { height: 3px; background: var(--line); overflow: hidden; }
 .progress-track span { height: 100%; display: block; background: var(--accent); }
-.toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; min-height: 68px; padding: 8px clamp(16px, 3.3vw, 46px); gap: 20px; }
+.toolbar { display: grid; grid-template-columns: auto minmax(0,1fr) minmax(0,1fr); align-items: center; min-height: 68px; padding: 8px clamp(16px, 3.3vw, 46px); gap: 20px; }
 .slide-meta { display: flex; align-items: center; gap: 13px; min-width: 0; }
 .page-counter { color: var(--accent); background: #243b30; border: 1px solid #4b6454; border-radius: 7px; padding: 6px 9px; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 800; white-space: nowrap; }
 button.page-counter { cursor: pointer; }
@@ -163,7 +162,7 @@ dialog::backdrop { background: #05110dd4; }
   .brand-mark { width: 36px; height: 36px; border-radius: 9px; font-size: 18px; }
   .header-actions { gap: 6px; flex-wrap: wrap; }
   .header-actions .button { min-height: 36px; font-size: 11px; padding: 6px 8px; }
-  .toolbar { grid-template-columns: 1fr auto; }
+  .toolbar { grid-template-columns: auto 1fr; }
   .toolbar .focus-tools:not(:empty) { grid-column: 1 / -1; justify-content: flex-start; }
   .mobile-focus-description:not([hidden]) { display: block; padding: 4px 15px 11px; font-size: 13px; color: var(--muted); }
   .presenter-main { padding-top: 14px; }
@@ -199,16 +198,18 @@ dialog::backdrop { background: #05110dd4; }
 .toolbar .zoom-close { background: #dcf0b1; color: #102b22; min-height: 40px; padding: 0 14px; white-space: nowrap; font-weight: 800; }
 .toolbar .zoom-close:hover { background: #f2ffd9; }
 .toolbar .zoom-close[hidden] { display: none; }
-.fullscreen-view .toolbar { position: relative; }
-.fullscreen-view .zoom-close { position: absolute; left: max(12px,env(safe-area-inset-left)); }
 @media(max-width: 450px) {
   .toolbar .zoom-close { padding: 0 8px; font-size: 14px; }
-  .fullscreen-view .toolbar:has(.zoom-close:not([hidden])) { padding-left: 76px; gap: 5px; }
+  .fullscreen-view .toolbar:has(.zoom-close:not([hidden])) { padding-inline: 5px; gap: 5px; }
   .fullscreen-view .toolbar .nav-button { width: 48px; }
-  .fullscreen-view .zoom-close { left: 5px; }
-  .slide-meta:has(.zoom-close:not([hidden])) .section-name { display:none; }
+  .toolbar:has(.zoom-close:not([hidden])) .slide-meta .section-name { display:none; }
   .toolbar .slide-meta { gap: 4px; }
 }
 .focus-explain .portal-guide { word-break: keep-all; color: #153f35; }
 .portal-link { font-size: 1.8cqw; font-weight: 750; color: #12604d; text-underline-offset: .2em; }
 @media (max-width: 570px) and (orientation: portrait) { .portal-link { font-size: 14px; } }
+.toolbar:has(.zoom-close:not([hidden])) { grid-template-columns: auto auto minmax(0,1fr) minmax(0,2fr); }
+@media(max-width: 900px) {
+  .toolbar:has(.zoom-close:not([hidden])) { grid-template-columns: auto auto 1fr; }
+  .toolbar:has(.zoom-close:not([hidden])) .focus-tools { grid-column: 1 / -1; }
+}
