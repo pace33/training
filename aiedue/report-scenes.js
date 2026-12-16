@@ -129,14 +129,14 @@
     ['학교운영위원회','교사가 만든 앱으로 학생별 오답을 기록한다면?',
      '오답을 누가 보고 언제 지우는지 처리방침에 적고, 필수기준 체크리스트와 함께 심의에 올립니다.']
   ];
-  const checkTitle='에이두 한글을 예로 든 수업용 앱 설계안';
+  const checkTitle='프로그램 설계 시 주의점';
   const lines=checks.map(([subject,question,solution],i)=>{
     const y=278+i*185+(i===3?68:0);
     return '<path d="M86 '+(y-67)+'H1834" stroke="#ccd6ce" stroke-width="2"/>'+
       txt(87,y,39,subject,green)+txt(420,y,43,question)+txt(420,y+68,34,solution,'#334e46',500);
   }).join('');
   const checkSvg='<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" font-family="Malgun Gothic, Apple SD Gothic Neo, sans-serif"><rect width="1920" height="1080" fill="#f8f9f3"/>'+
-    txt(86,80,34,'Ⅱ. 설계 과정　·　교사를 위한 개발 예시',green)+txt(84,179,66,checkTitle)+lines+txt(420,762,29,'만 14세 미만 학생의 개인정보 처리에 동의가 필요하면 법정대리인의 동의를 받고 확인합니다.',green,600)+'</svg>';
+    txt(86,80,34,'II. 설계 과정',green)+txt(84,179,66,checkTitle)+lines+txt(420,762,29,'만 14세 미만 학생의 개인정보 처리에 동의가 필요하면 법정대리인의 동의를 받고 확인합니다.',green,600)+'</svg>';
   const beforeClass=slides.find(s=>s.originalPage===14);
   Object.assign(beforeClass,{
     title:checkTitle, alt:[checkTitle,...checks.flat()].join(' '),
