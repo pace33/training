@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>에이두 한글 · 교사 연수</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=full-presenter1">
 </head>
 <body>
   <a class="skip-link" href="#main-content">발표 화면으로</a>
@@ -24,7 +24,10 @@
     </header>
     <main class="stage-area" id="main-content" aria-label="관객용 발표 화면">
       <div class="frame" id="audience-frame"></div>
-      <button type="button" class="button quiet exit-fullscreen" data-action="fullscreen" aria-label="전체 화면 끝내기">전체 화면 끝내기</button>
+      <div class="projection-tools" role="group" aria-label="전체 화면 도구">
+        <button type="button" class="button primary" data-action="presenter" title="P" aria-keyshortcuts="P">발표자 보기 <span aria-hidden="true">↗</span></button>
+        <button type="button" class="button" data-action="fullscreen" title="F" aria-keyshortcuts="F">전체 화면 끝내기</button>
+      </div>
     </main>
     <footer class="audience-footer">
       <div class="progress-track" role="progressbar" aria-label="발표 진행" aria-valuemin="1" aria-valuemax="46" aria-valuenow="1"><span></span></div>
@@ -54,6 +57,7 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true">한</span><span><strong>발표자 보기</strong><small id="connection" role="status">관객 화면 연결 대기</small></span></div>
       <div class="header-actions">
         <button type="button" class="button quiet" data-action="contents" aria-haspopup="dialog">슬라이드 목록</button>
+        <button type="button" class="button quiet" data-action="fullscreen" title="F" aria-keyshortcuts="F">전체 화면</button>
         <button type="button" class="button quiet" data-action="blackout" aria-pressed="false" title="B">관객 화면 가리기</button>
         <button type="button" class="button primary" data-action="focus-audience">관객 창으로 ↗</button>
       </div>
@@ -71,7 +75,7 @@
           <div id="presenter-focus-tools" class="focus-tools"></div>
         </div>
         <p id="presenter-step-description" class="presenter-step-description" hidden></p>
-        <div class="projection-tip" id="projection-tip">관객 창을 프로젝터 화면으로 옮긴 뒤 전체 화면을 누르세요.</div>
+        <div class="projection-tip" id="projection-tip">관객 창을 프로젝터로 옮긴 뒤 F를 누르세요. 어느 창에서든 방향키 또는 Page Up·Page Down으로 넘길 수 있습니다.</div>
       </section>
       <aside class="presenter-sidebar">
         <div class="clock-card">
@@ -103,6 +107,6 @@
     <div class="notes-body" id="inline-notes"></div>
   </dialog>
   <div class="announcement" aria-live="polite" id="announcement"></div>
-  <script defer src="slides.js?v=20261214-caps36"></script><script defer src="lesson-captures.js?v=36"></script><script defer src="activities-1.js?v=46"></script><script defer src="activities-2.js?v=46"></script><script defer src="activities-3.js?v=46"></script><script defer src="report-scenes.js?v=20261215-restore9363a7f"></script><script defer src="sync.js"></script><script defer src="app.js?v=20261215-cycle"></script>
+  <script defer src="slides.js?v=20261214-caps36"></script><script defer src="lesson-captures.js?v=36"></script><script defer src="activities-1.js?v=46"></script><script defer src="activities-2.js?v=46"></script><script defer src="activities-3.js?v=46"></script><script defer src="report-scenes.js?v=20261215-restore9363a7f"></script><script defer src="sync.js"></script><script defer src="app.js?v=full-presenter1"></script>
 </body>
 </html>

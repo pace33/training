@@ -56,13 +56,15 @@ h1, h2, p { margin: 0; }
 .slide-link { position: absolute; display: block; z-index: 2; border-radius: 4px; }
 .slide-link:hover, .slide-link:focus-visible { background: #1b675031; outline: 2px solid #22755c; outline-offset: 1px; }
 .blackout { position: absolute; inset: 0; background: #000; z-index: 3; }
-.exit-fullscreen { display: none; position: absolute; z-index: 5; right: 12px; top: 12px; opacity: 0; }
-.exit-fullscreen:hover, .exit-fullscreen:focus-visible { opacity: 1; }
+.projection-tools { display: none; position: absolute; z-index: 4; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); gap: 8px; padding: 6px; border-radius: 12px; background: #10221bf5; opacity: 0; pointer-events: none; }
+.fullscreen-view .projection-tools { display: flex; }
+.projection-tools.revealed, .projection-tools:has(:focus-visible) { opacity: 1; pointer-events: auto; }
+@media (max-width: 420px) { .projection-tools .button { font-size: 12px; padding: 6px 9px; } }
 .fullscreen-view .audience { grid-template-rows: minmax(0, 1fr); background: #000; }
 .fullscreen-view .audience > .app-header, .fullscreen-view .audience-footer { display: none; }
 .fullscreen-view .stage-area { padding: 0; }
 .fullscreen-view .stage-area > .frame { border-radius: 0; box-shadow: none; }
-.fullscreen-view .exit-fullscreen { display: inline-flex; }
+.fullscreen-view .presenter-main { max-width: none; }
 .blackout-active .stage-area { background: #000; }
 
 .audience-footer { background: #10211b; }

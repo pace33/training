@@ -531,11 +531,41 @@
     current?.scrollIntoView({block:'nearest'});
   }
 
+  const projectionTools = $('.projection-tools');
+  let toolTimer;
+  function hideTools() {
+    clearTimeout(toolTimer);
+    projectionTools.classList.remove('revealed');
+  }
+  function revealTools() {
+    if (isPresenter || !document.body.classList.contains('fullscreen-view')) return;
+    projectionTools.classList.add('revealed');
+    clearTimeout(toolTimer);
+    toolTimer = setTimeout(hideTools, 2800);
+  }
+  if (!isPresenter) {
+    document.addEventListener('pointermove', event => {
+      if (event.pointerType === 'mouse' && event.clientY < 100) revealTools();
+    });
+    document.addEventListener('pointerdown', event => {
+      if (event.pointerType !== 'mouse') revealTools();
+    });
+    window.addEventListener('blur', hideTools);
+  }
+
+  // Some browsers leave native fullscreen when a new window gains focus.
+  let openingPresenterUntil = 0;
   function showPresenter() {
+    if (document.fullscreenElement === document.documentElement) {
+      openingPresenterUntil = Date.now() + 1800;
+    }
+    hideTools();
+    if (projectionTools.contains(document.activeElement)) document.activeElement.blur();
     if (sync.openPresenter()) {
       $('#popup-help').hidden = true;
       return;
     }
+    openingPresenterUntil = 0;
     $('#presenter-tab-link').href = sync.presenterURL();
     $('#popup-help').hidden = false;
     $('#presenter-tab-link').focus();
@@ -545,9 +575,14 @@
   function updateFullscreen() {
     const full = Boolean(document.fullscreenElement || manualFullscreen);
     document.body.classList.toggle('fullscreen-view',full);
-    $('.header-actions [data-action="fullscreen"]').textContent = full ? '전체 화면 끝내기' : '전체 화면';
+    $$('.header-actions [data-action="fullscreen"]').forEach(button => {
+      button.textContent = full ? '전체 화면 끝내기' : '전체 화면';
+    });
+    if (!full) hideTools();
   }
   async function toggleFullscreen() {
+    openingPresenterUntil = 0;
+    document.activeElement.closest?.('[data-action="fullscreen"]')?.blur();
     if (document.fullscreenElement) await document.exitFullscreen();
     else if (manualFullscreen) manualFullscreen = false;
     else {
@@ -555,12 +590,19 @@
         await document.documentElement.requestFullscreen();
       } catch {
         manualFullscreen = true;
-        $('#announcement').textContent = '발표 화면의 조작 도구를 숨겼습니다.';
+        $('#announcement').textContent = '브라우저 창 크기에 맞춰 표시합니다.';
       }
     }
     updateFullscreen();
+    revealTools();
   }
-  document.addEventListener('fullscreenchange',updateFullscreen);
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && Date.now() < openingPresenterUntil) {
+      manualFullscreen = true;
+      openingPresenterUntil = 0;
+    }
+    updateFullscreen();
+  });
 
   let elapsed = 0;
   let timerStart = null;
@@ -614,17 +656,21 @@
   document.addEventListener('keydown',(event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
     if (contents.open || notesDialog.open) return;
-    if (event.target.closest('input, textarea, select, video, [contenteditable]')) return;
+    if (event.target.closest('input, textarea, select, [contenteditable]')) return;
     const key = event.key.toLowerCase();
+    const presenterKey = key === 'p' || event.code === 'KeyP';
+    const fullKey = key === 'f' || event.code === 'KeyF';
+    if (event.target.closest('video') && !['pageup','pagedown'].includes(key) && !presenterKey && !fullKey) return;
     const navNext = ['arrowright','arrowdown','pagedown',' '];
     const navPrev = ['arrowleft','arrowup','pageup'];
     if (key === ' ' && event.target.closest('button, summary')) return;
+    if (navNext.includes(key) || navPrev.includes(key)) hideTools();
     if (navNext.includes(key)) move(1);
     else if (navPrev.includes(key)) move(-1);
     else if (key === 'home') goTo(0);
     else if (key === 'end') goTo(slides.length-1);
-    else if (key === 'f' && !isPresenter) toggleFullscreen();
-    else if (key === 'p' && !isPresenter) showPresenter();
+    else if (fullKey) { if (!event.repeat) toggleFullscreen(); }
+    else if (presenterKey && !isPresenter) { if (!event.repeat) showPresenter(); }
     else if (key === 'b') actions.blackout();
     else if (key === 'd') {
       const {slide,step} = sync.state;
