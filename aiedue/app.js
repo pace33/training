@@ -19,9 +19,9 @@
   ];
   const explanation = {
     4: [
-      {label: '① 학생의 질문', title: '물도 생태계에 들어가요?', description: '생태계를 동식물만 모여 있는 곳으로 생각하면 물과 햇빛을 어느 쪽에 놓아야 할지 헷갈릴 수 있습니다.', rect: [.049, .294, .280, .509]},
-      {label: '② 단어의 뜻', title: '생태계를 쉬운 말로', description: '‘단어의 뜻’을 열고 그림을 보며 설명합니다. “나무는 물과 햇빛을 받아 자라요. 나무가 만든 그늘은 땅을 시원하게 해 줘요.”', view: 0},
-      {label: '③ 그림 분류', title: '물은 어디에 놓을까요?', description: '나무와 곤충은 생물 요소, 물과 햇빛은 비생물 요소로 나눕니다. 학생이 물 카드를 놓으면 왜 그쪽에 놓았는지 물어봅니다.', rect: [.369,.535,.582,.269]},
+      {label: '① 교과서 내용', title: '생태계는 무엇으로 이루어질까요?', description: '교과서 문장을 함께 읽고 ‘생물 요소’와 ‘비생물 요소’가 어떤 뜻인지 물어봅니다.', rect: [.049, .294, .280, .509]},
+      {label: '② 그림 분류', title: '물은 어디에 놓을까요?', description: '나무와 곤충, 물과 햇빛을 두 무리로 나눠 봅니다. 학생이 어떤 기준으로 나누었는지 들어 봅니다.', rect: [.369,.292,.582,.27]},
+      {label: '③ 단어의 뜻', title: '생태계를 쉬운 말로', description: '분류가 어려우면 교과 맞춤쓰기에서 ‘단어의 뜻’을 엽니다. “나무는 물과 햇빛을 받아 자라요. 나무가 만든 그늘은 땅을 시원하게 해 줘요.”라고 설명한 뒤 다시 분류해 봅니다.', view: 0},
     ],
     6: [
       {label: '① 수준별 학습', title: '개별 수준과 반복 지도', description: '학생이 지금 할 수 있는 활동부터 시작하고 글자·소리·쓰기 안내를 활용하여 필요한 부분을 반복 지도합니다.', rect: [.057,.359,.891,.126]},
@@ -264,6 +264,15 @@
       node('strong','', pad(slide.number) + ' / ' + pad(slides.length)),
     );
 
+    if (item.media.portal) {
+      const guide = node('p','portal-guide','한글 또박또박은 국가기초학력지원포털에서 이용할 수 있습니다. 메인 화면 중앙의 [로그인]을 누르세요.');
+      const link = node('a','portal-link',item.media.portal + ' ↗');
+      link.href = item.media.portal;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label','국가기초학력지원포털 열기 (새 탭)');
+      explanation.lastElementChild.before(guide,link);
+    }
     section.append(mediaArea, explanation);
     return {section, mediaArea};
   }
@@ -400,7 +409,7 @@
     }
     const buttons = [];
     if (step > 0) {
-      buttons.push(makeButton('슬라이드로', 'close-detail'));
+      if (isPresenter) buttons.push(makeButton('닫기', 'close-detail'));
       for (const [i,item] of details.entries()) {
         const option = makeButton(item.label, 'detail', 'button quiet step-button');
         option.dataset.step = String(i + 1);
@@ -434,6 +443,7 @@
         frame.replaceChildren(slidePanel(slide));
       }
       renderFocusTools(slide,details,step);
+      if (!isPresenter) document.querySelector('.zoom-close').hidden = !detail;
       if (priorFocus) focusTools.querySelector('[aria-pressed="true"], button')?.focus({preventScroll:true});
       lastFrameKey = frameKey;
     }
