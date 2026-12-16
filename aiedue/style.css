@@ -27,6 +27,9 @@ h1, h2, p { margin: 0; }
 
 .audience { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .app-header { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 15px clamp(16px, 3.3vw, 46px); border-bottom: 1px solid var(--line); background: #10211b; }
+button.brand { background: transparent; color: inherit; border: 0; padding: 0; text-align: left; cursor: pointer; border-radius: 9px; }
+button.brand:hover .brand-mark { box-shadow: 0 0 0 2px var(--accent); }
+.projection-tools [data-action="home"] { padding: 6px 9px; }
 .brand { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; font-size: 21px; font-weight: 800; background: var(--accent); color: var(--accent-ink); }
 .brand strong, .brand small { display: block; }

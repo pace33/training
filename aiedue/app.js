@@ -620,7 +620,19 @@
   }
   if (isPresenter) window.setInterval(updateTimer,250);
 
+  function goHome() {
+    if (contents.open) contents.close();
+    if (notesDialog.open) notesDialog.close();
+    $('.file-menu').open = false;
+    $('#popup-help').hidden = true;
+    hideTools();
+    document.activeElement?.closest('[data-action="home"]')?.blur();
+    goTo(0);
+    window.scrollTo(0, 0);
+  }
+
   const actions = {
+    home: goHome,
     previous: () => move(-1),
     next: () => move(1),
     go: (button) => { if (contents.open) contents.close(); goTo(Number(button.dataset.index)); },
@@ -655,9 +667,14 @@
 
   document.addEventListener('keydown',(event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
-    if (contents.open || notesDialog.open) return;
     if (event.target.closest('input, textarea, select, [contenteditable]')) return;
     const key = event.key.toLowerCase();
+    if (key === 'home' || event.code === 'Home') {
+      event.preventDefault();
+      goHome();
+      return;
+    }
+    if (contents.open || notesDialog.open) return;
     const presenterKey = key === 'p' || event.code === 'KeyP';
     const fullKey = key === 'f' || event.code === 'KeyF';
     if (event.target.closest('video') && !['pageup','pagedown'].includes(key) && !presenterKey && !fullKey) return;
@@ -667,7 +684,6 @@
     if (navNext.includes(key) || navPrev.includes(key)) hideTools();
     if (navNext.includes(key)) move(1);
     else if (navPrev.includes(key)) move(-1);
-    else if (key === 'home') goTo(0);
     else if (key === 'end') goTo(slides.length-1);
     else if (fullKey) { if (!event.repeat) toggleFullscreen(); }
     else if (presenterKey && !isPresenter) { if (!event.repeat) showPresenter(); }
